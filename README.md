@@ -307,6 +307,18 @@ Fills out a PDF form from the form responses using a template PDF file.
 <td>forms_mail_summary</td><td><div>Add a form summary to the email</div></td>
 </tr>
 <tr>
+<td>mail_files</td><td>Files handed over by the caller, a JSON list of {"path", "name"}, attached besides the files of the response and deleted once the e-mail is sent. Empty by default (nothing more is attached). Only files directly inside the folder mail_files_dir are accepted. Not a forms_ variable: a step of a form never sets it. Beyond the limits, or for a file refused, the e-mail is not sent and the sequence answers an error, code MAIL_FILES (details too_many, too_large, refused or invalid).</td>
+</tr>
+<tr>
+<td>mail_files_dir</td><td>The folder the caller made for the files of mail_files, &lt;java.io.tmpdir&gt;/c8o-mail-files-&lt;random UUID&gt;; the only folder a file of mail_files is accepted from. Not a forms_ variable.</td>
+</tr>
+<tr>
+<td>mail_files_max_bytes</td><td>Most bytes the files of mail_files may weigh in all: symbol lib.actions.c8oforms.mail.files.max_bytes, 20971520 (20 MB) by default.</td>
+</tr>
+<tr>
+<td>mail_files_max_count</td><td>Most files mail_files may hand over: symbol lib.actions.c8oforms.mail.files.max_count, 10 by default.</td>
+</tr>
+<tr>
 <td>originalDoc</td><td></td>
 </tr>
 <tr>

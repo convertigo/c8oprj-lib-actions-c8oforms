@@ -705,6 +705,154 @@ responseTimeout: 600
     
     }
     table_recap += "</tbody></table>";'
+↓CheckMailFiles [steps.SimpleStep-1910710000001]: 
+  comment: The files handed over in mail_files (empty by default), checked before anything is written or sent.
+  expression: |
+    '// mail_files: files the caller hands over to the e-mail besides the files of the response (C8Oforms: the fixed files of
+    // the action, the files of a row of the no-code database), a JSON list of {"path", "name"}, all in the folder
+    // mail_files_dir the caller made for this e-mail: <java.io.tmpdir>/c8o-mail-files-<random UUID>. Empty, the default:
+    // nothing more is attached, as before. A file is accepted only directly inside that folder, once canonical: neither ".."
+    // nor a symbolic link leaves it. The sequence takes the files over: they are attached under their name, then deleted
+    // with their folder once the e-mail is sent or has failed (a finally of SmtpStepSequence before its thread starts).
+    // mail_files and mail_files_dir are not forms_ variables: a step of a form never sets them, and the sequence is Private.
+    // At most mail_files_max_count files and mail_files_max_bytes bytes in all: beyond, or for a file refused, the e-mail is
+    // not sent and the sequence answers an error, code MAIL_FILES, details too_many, too_large, refused or invalid.
+    var mailFiles = [];
+    var mailFilesDirs = [];
+    var mailFilesError = null;
+    var mailFilesLimit = function (value, fallback) {
+    	var number = parseInt("" + (value == null ? "" : value), 10);
+    	return isNaN(number) || number < 0 ? fallback : number;
+    };
+    var mailFilesMaxCount = mailFilesLimit(typeof mail_files_max_count == "undefined" ? null : mail_files_max_count, 10);
+    var mailFilesMaxBytes = mailFilesLimit(typeof mail_files_max_bytes == "undefined" ? null : mail_files_max_bytes, 20971520);
+    var MAIL_FILES_FOLDER = /^c8o-mail-files-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    // the folder the caller made for this e-mail, canonical, or null
+    var mailFilesFolder = function (value, tmp) {
+    	try {
+    		var text = value == null ? "" : ("" + value).trim();
+    		if (text == "") {
+    			return null;
+    		}
+    		var folder = new java.io.File(text);
+    		if (!folder.isAbsolute()) {
+    			return null;
+    		}
+    		folder = folder.getCanonicalFile();
+    		return folder.isDirectory() && MAIL_FILES_FOLDER.test("" + folder.getName()) && tmp.equals(folder.getParentFile()) ? folder : null;
+    	}
+    	catch (e) {
+    		return null;
+    	}
+    };
+    // the canonical file of an entry, or null when it is not a file of the folder of this e-mail
+    var mailFileOf = function (entry, folder) {
+    	try {
+    		if (entry == null || typeof entry != "object" || entry.path == null || ("" + entry.path) == "") {
+    			return null;
+    		}
+    		var file = new java.io.File("" + entry.path);
+    		if (!file.isAbsolute()) {
+    			return null;
+    		}
+    		file = file.getCanonicalFile();
+    		return folder != null && file.isFile() && folder.equals(file.getParentFile()) ? file : null;
+    	}
+    	catch (e) {
+    		return null;
+    	}
+    };
+    var readMailFiles = function (value) {
+    	var text = value == null ? "" : ("" + value).trim();
+    	var result = { files: [], dirs: [], total: 0, refused: false, invalid: false };
+    	if (text == "" || text == "null" || text == "undefined" || text == "[]") {
+    		return result;
+    	}
+    	var list = null;
+    	try {
+    		list = JSON.parse(text);
+    	}
+    	catch (e) {
+    		list = null;
+    	}
+    	if (list == null || Object.prototype.toString.call(list) != "[object Array]") {
+    		result.invalid = true;
+    		return result;
+    	}
+    	var tmp = new java.io.File(java.lang.System.getProperty("java.io.tmpdir")).getCanonicalFile();
+    	var folder = mailFilesFolder(typeof mail_files_dir == "undefined" ? null : mail_files_dir, tmp);
+    	for (var i = 0; i < list.length; i++) {
+    		var file = mailFileOf(list[i], folder);
+    		if (file == null) {
+    			result.refused = true;
+    			continue;
+    		}
+    		var given = list[i].name != null && ("" + list[i].name) != "" ? "" + list[i].name : "" + file.getName();
+    		result.total += +file.length();
+    		result.files.push({ path: "" + file.getPath(), name: new Date().getTime() + "_" + safeFileName(given) });
+    		if (result.dirs.length == 0) {
+    			result.dirs.push("" + folder.getPath());
+    		}
+    	}
+    	return result;
+    };
+    var megabytes = function (bytes) {
+    	return (Math.round(bytes / 104857.6) / 10) + " MB";
+    };
+    var handedOver = readMailFiles(typeof mail_files == "undefined" ? null : mail_files);
+    if (handedOver.invalid || handedOver.refused) {
+    	mailFilesError = { details: handedOver.invalid ? "invalid" : "refused", message: "An attachment added to this e-mail cannot be read: the e-mail is not sent." };
+    }
+    else if (handedOver.files.length > mailFilesMaxCount) {
+    	mailFilesError = { details: "too_many", message: "This e-mail has " + handedOver.files.length + " added attachments, " + mailFilesMaxCount + " at most: the e-mail is not sent." };
+    }
+    else if (handedOver.total > mailFilesMaxBytes) {
+    	mailFilesError = { details: "too_large", message: "The attachments added to this e-mail weigh " + megabytes(handedOver.total) + ", " + megabytes(mailFilesMaxBytes) + " at most: the e-mail is not sent." };
+    }
+    if (mailFilesError != null) {
+    	// the files handed over are deleted, never a file refused
+    	for (var f = 0; f < handedOver.files.length; f++) {
+    		try {
+    			new java.io.File(handedOver.files[f].path)["delete"]();
+    		}
+    		catch (e) {
+    		}
+    	}
+    	for (var d = 0; d < handedOver.dirs.length; d++) {
+    		try {
+    			new java.io.File(handedOver.dirs[d])["delete"]();
+    		}
+    		catch (e) {
+    		}
+    	}
+    	log.warn("[forms_notify_response_simple_by_mail_simple] mail_files refused: " + mailFilesError.details);
+    }
+    else {
+    	mailFiles = handedOver.files;
+    	mailFilesDirs = handedOver.dirs;
+    }'
+↓IfMailFilesError [steps.IfStep-1910710000002]: 
+  condition: mailFilesError != null
+  ↓MailFilesError [steps.XMLErrorStep-1910710000003]: 
+    code: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: PLAIN
+          - →→: MAIL_FILES
+    details: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: JS
+          - →→: mailFilesError.details
+    message: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: JS
+          - →→: mailFilesError.message
+  ↓Return [steps.ReturnStep-1910710000004]: 
 ↓jIterator [steps.SimpleIteratorStep-1599656293391]: 
   expression: signatures
   ↓Sequence_JS [steps.SimpleStep-1633714999119]: 
@@ -785,6 +933,13 @@ responseTimeout: 600
     	var attachment = {"path": attachPath + attachmentsArray[att].name, "name": attachmentsArray[att].name};
     	attachments.push(attachment);
     }
+    // the files handed over in mail_files (CheckMailFiles), deleted with the others once the e-mail is sent
+    for(var att in mailFiles){
+    	attachments.push({"path": mailFiles[att].path, "name": mailFiles[att].name});
+    }
+    // until the thread of the e-mail takes them, the files of mail_files are deleted whatever happens (finally below)
+    var mailFilesTaken = false;
+    try {
     
     // entry parameters (most of them are defined by sequence variable)
     var sRecipients = jEmailRecipients;
@@ -993,6 +1148,7 @@ responseTimeout: 600
     		var smtpUsernameRunnable = smtpUsername;
     		var smtpPasswordRunnable = smtpPassword;
     		var attachmentsRunnable = attachments;
+    		var mailFilesDirsRunnable = mailFilesDirs;
     		var currentProjectNameRunnable = currentProjectName;
     		// create deleteAttachmentsAfterEmail to execute after sending email
     		var deleteAttachmentsAfterEmail = ()=>{
@@ -1012,6 +1168,14 @@ responseTimeout: 600
     				}
     				catch(e){
     					logRunnable.warn("(Sequence SmtpStep) An error occured wile deleting attachment file ''"+current["name"]+"'' " + JSON.stringify(e));
+    				}
+    			}
+    			// the folders of the files handed over in mail_files, empty once their files are deleted
+    			for(var d in mailFilesDirsRunnable){
+    				try{
+    					new java.io.File(mailFilesDirsRunnable[d])["delete"]();
+    				}
+    				catch(e){
     				}
     			}
     		}
@@ -1094,6 +1258,26 @@ responseTimeout: 600
     	}
     };
     new java.lang.Thread(r).start();
+    mailFilesTaken = true;
+    }
+    finally {
+    	if (!mailFilesTaken) {
+    		for (var mf = 0; mf < mailFiles.length; mf++) {
+    			try {
+    				new java.io.File(mailFiles[mf].path)["delete"]();
+    			}
+    			catch (e) {
+    			}
+    		}
+    		for (var md = 0; md < mailFilesDirs.length; md++) {
+    			try {
+    				new java.io.File(mailFilesDirs[md])["delete"]();
+    			}
+    			catch (e) {
+    			}
+    		}
+    	}
+    }
     var cpt = 500;
     while(running != true && --cpt){
     	java.lang.Thread.sleep(50);
@@ -1295,6 +1479,16 @@ responseTimeout: 600
     }'
   description: attachments
   value: 
+↓mail_files [variables.RequestableVariable-1910710000005]: 
+  comment: Files handed over by the caller (a JSON list of {path, name}), attached besides the files of the response and deleted once the e-mail is sent. Empty by default. Only files inside a folder <java.io.tmpdir>/c8o-mail-files-<digits> are accepted. Not a forms_ variable, never set by a step of a form.
+↓mail_files_dir [variables.RequestableVariable-1910710000008]: 
+  comment: The folder the caller made for the files of mail_files, <java.io.tmpdir>/c8o-mail-files-<random UUID>; the only folder a file of mail_files is accepted from. Not a forms_ variable, never set by a step of a form.
+↓mail_files_max_count [variables.RequestableVariable-1910710000006]: 
+  comment: Most files mail_files may hand over.
+  value: ${lib.actions.c8oforms.mail.files.max_count=10}
+↓mail_files_max_bytes [variables.RequestableVariable-1910710000007]: 
+  comment: Most bytes the files of mail_files may weigh in all.
+  value: ${lib.actions.c8oforms.mail.files.max_bytes=20971520}
 ↓doc [variables.RequestableVariable-1599570999736]: 
 ↓originalDoc [variables.RequestableVariable-1599570999739]: 
 ↓smtpServer [variables.RequestableVariable-1617699648242]: 
