@@ -1100,6 +1100,13 @@ responseTimeout: 600
     
     transformer.transform(new javax.xml.transform.dom.DOMSource(context.outputDocument), new javax.xml.transform.stream.StreamResult(sw));
     sMessageText = sw.toString();
+    // The name of an attached file in the e-mail. JavaMail 1.4 of the engine writes a file name as it is: a name with
+    // other characters than ASCII (an accent, a typographic apostrophe, as in the name of a screenshot) broke the header
+    // of the attachment, and mail clients showed the file under a garbled name or not at all. It is encoded in UTF-8
+    // (RFC 2047), as JavaMail does with mail.mime.encodefilename and as webmails send it; an ASCII name is unchanged.
+    var mailFileName = function (name) {
+    	return "" + javax.mail.internet.MimeUtility.encodeText("" + name, "UTF-8", "B");
+    };
     var bodyParts = new java.util.LinkedList();
     bodyParts.clear();
     for (var i in attachments) {
@@ -1118,7 +1125,7 @@ responseTimeout: 600
     					bodyPart.attachFile(file);
     					var index = filename.indexOf("_");
     					index = index == -1 ? 0 : index + 1
-    					bodyPart.setFileName(filename.substring(index));
+    					bodyPart.setFileName(mailFileName(filename.substring(index)));
     					//bodyPart.setContentID("some-image-cid");
     					//bodyPart.setDisposition(javax.mail.internet.MimeBodyPart.INLINE);
     					bodyParts.add(bodyPart);
