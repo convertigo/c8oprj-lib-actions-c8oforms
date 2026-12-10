@@ -1,6 +1,7 @@
 accessibility: Private
 comment: |
   '{
+      "wideLogo": true,
       "en": {
           "displayName": "<p>Fill out a PDF document</p>",
           "comment"    : "Fills out a PDF form from the form responses using a template PDF file."

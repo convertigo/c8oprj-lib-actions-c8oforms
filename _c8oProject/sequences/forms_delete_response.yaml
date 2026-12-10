@@ -1,6 +1,7 @@
 accessibility: Private
 comment: |
   '{
+      "wideLogo": true,
       "en": {
           "displayName": "<p>Removes responses from the form</p>",
           "comment"    : "The submitted form and its responses are deleted and no longer visible in the response viewer"

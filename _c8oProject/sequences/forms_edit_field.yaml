@@ -1,6 +1,7 @@
 accessibility: Private
 comment: |
   '{
+      "wideLogo": true,
       "en": {
           "displayName": "<p>Change the value of a field in the response</p>",
           "comment"    : "Allows you to modify the value of the field in the current response"

@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512">
-    <rect x="48" y="96" width="416" height="320" rx="40" ry="40" fill="none" stroke="#ED1C24" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>
-    <path fill="none" stroke="#ED1C24" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M112 160l144 112 144-112"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 46"><rect x="18" y="8" width="50" height="32" rx="5" fill="#fff" stroke="#cbd5e1"/><path d="M19 10.5l24 17 24-17v-1.5H19z" fill="#eaf0ff"/><path d="M19 10l24 16.5 24-16.5" fill="none"/><circle cx="43" cy="26" r="3.2" fill="#326DF7"/><rect x="23" y="33" width="18" height="3" rx="1.5" fill="#94a3b8"/><rect x="72" y="23" width="16" height="2" rx="1" fill="#326DF7"/><path d="M87 21l7 3-7 3z" fill="#326DF7"/></svg>

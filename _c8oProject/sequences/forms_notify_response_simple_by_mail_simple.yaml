@@ -1,6 +1,7 @@
 accessibility: Private
 comment: |
   '{
+      "wideLogo": true,
       "en": {
           "displayName": "<p>Send an email</p>",
           "comment": "<div>Allows sending an <b>email</b> when a new response is submitted, or when a button is clicked</div>"
