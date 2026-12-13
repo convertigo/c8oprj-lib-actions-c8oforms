@@ -295,24 +295,24 @@ comment: |
   comment: |
     '{
         "en": {
-            "displayName": "<p>Stop the flow on error</p>",
-            "comment": "<div>When the template is missing or has no form, a value cannot be written or a field of the template matches no component, the flow stops and the respondent reads why. Unchecked: the error is written in the server log and the flow goes on.</div>"
+            "displayName": "<p>Stop the flow on error (button flow)</p>",
+            "comment": "<div>In the flow of a button only: when the template is missing or has no form, a value cannot be written or a field of the template matches no component, the flow stops and the respondent reads why. Unchecked, and always in the flow of the submission: the error is written in the server log and the flow goes on.</div>"
         },
         "fr": {
-            "displayName": "<p>Arrêter le flux en cas d''erreur</p>",
-            "comment": "<div>Si le modèle est introuvable ou n''a pas de formulaire, si une valeur ne peut pas être écrite ou si un champ du modèle ne correspond à aucun composant, le flux s''arrête et le répondant en lit la raison. Décoché : l''erreur est écrite dans le journal du serveur et le flux continue.</div>"
+            "displayName": "<p>Arrêter le flux en cas d''erreur (flux de bouton)</p>",
+            "comment": "<div>Dans le flux d''un bouton seulement : si le modèle est introuvable ou n''a pas de formulaire, si une valeur ne peut pas être écrite ou si un champ du modèle ne correspond à aucun composant, le flux s''arrête et le répondant en lit la raison. Décoché, et toujours dans le flux de soumission : l''erreur est écrite dans le journal du serveur et le flux continue.</div>"
         },
         "es": {
-            "displayName": "<p>Detener el flujo en caso de error</p>",
-            "comment": "<div>Si falta la plantilla o no tiene formulario, si un valor no se puede escribir o si un campo de la plantilla no corresponde a ningún componente, el flujo se detiene y el encuestado lee el motivo. Desmarcado: el error se escribe en el registro del servidor y el flujo continúa.</div>"
+            "displayName": "<p>Detener el flujo en caso de error (flujo de botón)</p>",
+            "comment": "<div>Solo en el flujo de un botón: si falta la plantilla o no tiene formulario, si un valor no se puede escribir o si un campo de la plantilla no corresponde a ningún componente, el flujo se detiene y el encuestado lee el motivo. Desmarcado, y siempre en el flujo de envío: el error se escribe en el registro del servidor y el flujo continúa.</div>"
         },
         "it": {
-            "displayName": "<p>Arrestare il flusso in caso di errore</p>",
-            "comment": "<div>Se il modello manca o non ha un modulo, se un valore non può essere scritto o se un campo del modello non corrisponde ad alcun componente, il flusso si arresta e chi risponde ne legge il motivo. Non selezionato: l''errore viene scritto nel registro del server e il flusso continua.</div>"
+            "displayName": "<p>Arrestare il flusso in caso di errore (flusso di un pulsante)</p>",
+            "comment": "<div>Solo nel flusso di un pulsante: se il modello manca o non ha un modulo, se un valore non può essere scritto o se un campo del modello non corrisponde ad alcun componente, il flusso si arresta e chi risponde ne legge il motivo. Non selezionato, e sempre nel flusso di invio: l''errore viene scritto nel registro del server e il flusso continua.</div>"
         },
         "zh": {
-            "displayName": "<p>出错时停止流程</p>",
-            "comment": "<div>当模板缺失或没有表单、某个值无法写入或模板字段没有对应组件时，流程停止，填写者会看到原因。未勾选：错误写入服务器日志，流程继续。</div>"
+            "displayName": "<p>出错时停止流程（按钮流程）</p>",
+            "comment": "<div>仅适用于按钮的流程：当模板缺失或没有表单、某个值无法写入或模板字段没有对应组件时，流程停止，填写者会看到原因。未勾选时，以及在提交流程中：错误写入服务器日志，流程继续。</div>"
         }
     }'
   description: boolean=false
