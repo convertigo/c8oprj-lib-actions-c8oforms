@@ -23,10 +23,17 @@ var c8oFillPdf = (function () {
 	var text = function (value) {
 		return value == null ? "" : "" + value;
 	};
-	// the value of a variable of the step: a text, or { str } as the editor stores it
+	// the value of a variable of the step: a text (a Java string in the engine, an object for Rhino), or { str } as the
+	// editor stores it
 	var setting = function (value) {
-		if (isObject(value)) {
-			value = hasOwn(value, "str") ? value.str : null;
+		if (value != null && typeof value == "object" && !(value instanceof Array)) {
+			if (value.str !== undefined) {
+				value = value.str;
+			}
+			else {
+				var string = "" + value;
+				value = string.indexOf("[object") == 0 ? null : string;
+			}
 		}
 		var result = text(value).trim();
 		return result == "undefined" || result == "null" ? "" : result;

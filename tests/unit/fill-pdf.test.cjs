@@ -187,6 +187,12 @@ test('the name of the PDF: as 1.0.68 for a single step, (2) for a second step on
 test('settings and messages', () => {
   assert.equal(pdf.isTrue('true'), true);
   assert.equal(pdf.isTrue({ str: 'true' }), true);
+  // a Java string of the engine: an object for Rhino, its text by toString
+  const javaString = (text) => ({ toString: () => text });
+  assert.equal(pdf.isTrue(javaString('true')), true);
+  assert.equal(pdf.setting(javaString('Bon de commande')), 'Bon de commande');
+  assert.equal(pdf.language(javaString('fr')), 'fr');
+  assert.equal(pdf.setting({ other: 1 }), '');
   for (const value of [undefined, null, '', 'false', 'undefined', { str: '' }]) {
     assert.equal(pdf.isTrue(value), false, String(value));
   }

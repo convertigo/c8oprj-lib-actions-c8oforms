@@ -92,6 +92,10 @@ comment: |
     		step = {};
     	}
     	where = "form " + (form != null ? form._id : "") + " step " + step.name;
+    	// the language of the respondent when the viewer gives it, else the one of the application (a flow run by the server)
+    	if (c8oFillPdf.setting(settings.language) == "" && form != null) {
+    		lang = c8oFillPdf.language(form.lang);
+    	}
     	var display = c8oFillPdf.isTrue(settings.display);
     	var flat = c8oFillPdf.flatten(jDoc.resp, { display: display, language: lang, form: form });
     	if (flat.notes.length > 0) {
