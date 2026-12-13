@@ -87,8 +87,13 @@ public class MakeFillPdfTemplate {
 		}
 	}
 
+	// the widget merged with its field (one dictionary, as LibreOffice and Acrobat write a field with one widget), or a
+	// new one (the options of a radio group)
 	static PDAnnotationWidget widget(PDRectangle rect) throws Exception {
-		PDAnnotationWidget w = new PDAnnotationWidget();
+		return widget(new PDAnnotationWidget(), rect);
+	}
+
+	static PDAnnotationWidget widget(PDAnnotationWidget w, PDRectangle rect) throws Exception {
 		w.setRectangle(rect);
 		w.setPage(page);
 		w.setPrinted(true);
@@ -106,8 +111,7 @@ public class MakeFillPdfTemplate {
 		f.setPartialName(name);
 		f.setDefaultAppearance("/Helv 10 Tf 0 g");
 		form.getFields().add(f);
-		PDAnnotationWidget w = widget(new PDRectangle(260, y, 290, 18));
-		f.setWidgets(Arrays.asList(w));
+		widget(f.getWidgets().get(0), new PDRectangle(260, y, 290, 18));
 		f.setValue("");
 	}
 
@@ -145,10 +149,9 @@ public class MakeFillPdfTemplate {
 		PDCheckBox f = new PDCheckBox(form);
 		f.setPartialName(name);
 		form.getFields().add(f);
-		PDAnnotationWidget w = widget(new PDRectangle(260, y, 14, 14));
+		PDAnnotationWidget w = widget(f.getWidgets().get(0), new PDRectangle(260, y, 14, 14));
 		w.setAppearance(onOff(onName, 14, false));
 		w.getCOSObject().setItem(COSName.AS, COSName.Off);
-		f.setWidgets(Arrays.asList(w));
 	}
 
 	static void radio(String name, String caption, List<String> values) throws Exception {
@@ -186,8 +189,7 @@ public class MakeFillPdfTemplate {
 		f.setDefaultAppearance("/Helv 9 Tf 0 g");
 		form.getFields().add(f);
 		f.setOptions(exports, displays);
-		PDAnnotationWidget w = widget(new PDRectangle(260, y, 160, 38));
-		f.setWidgets(Arrays.asList(w));
+		widget(f.getWidgets().get(0), new PDRectangle(260, y, 160, 38));
 	}
 
 	static void combo(String name, String caption, List<String> values) throws Exception {
@@ -198,8 +200,7 @@ public class MakeFillPdfTemplate {
 		f.setDefaultAppearance("/Helv 10 Tf 0 g");
 		form.getFields().add(f);
 		f.setOptions(values);
-		PDAnnotationWidget w = widget(new PDRectangle(260, y, 160, 18));
-		f.setWidgets(Arrays.asList(w));
+		widget(f.getWidgets().get(0), new PDRectangle(260, y, 160, 18));
 	}
 
 	static void button(String name, String caption, float width, float height) throws Exception {
@@ -208,7 +209,7 @@ public class MakeFillPdfTemplate {
 		PDPushButton f = new PDPushButton(form);
 		f.setPartialName(name);
 		form.getFields().add(f);
-		PDAnnotationWidget w = widget(new PDRectangle(260, y, width, height));
+		PDAnnotationWidget w = widget(f.getWidgets().get(0), new PDRectangle(260, y, width, height));
 		// an empty frame until an image is set
 		PDAppearanceStream s = new PDAppearanceStream(doc);
 		s.setBBox(new PDRectangle(width, height));
@@ -221,6 +222,5 @@ public class MakeFillPdfTemplate {
 		PDAppearanceDictionary ap = new PDAppearanceDictionary();
 		ap.setNormalAppearance(s);
 		w.setAppearance(ap);
-		f.setWidgets(Arrays.asList(w));
 	}
 }
