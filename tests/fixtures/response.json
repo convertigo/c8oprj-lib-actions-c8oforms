@@ -1,0 +1,230 @@
+{
+ "resp": {
+  "nom": {
+   "type": "text",
+   "name": "nom",
+   "label": "Name",
+   "labelHtml": "Name",
+   "value": "Camille Exemple"
+  },
+  "date_visite": {
+   "type": "datetime",
+   "name": "date_visite",
+   "labelHtml": "Visit date",
+   "value": "2026-12-13"
+  },
+  "heure_visite": {
+   "type": "time",
+   "name": "heure_visite",
+   "labelHtml": "Visit time",
+   "value": "14:30"
+  },
+  "niveau": {
+   "type": "radio",
+   "name": "niveau",
+   "labelHtml": "Level",
+   "value": "confirme",
+   "children": [
+    {
+     "value": "debutant",
+     "selected": false
+    },
+    {
+     "value": "confirme",
+     "selected": true,
+     "displayValue": "Confirmé"
+    },
+    {
+     "value": "expert",
+     "selected": false
+    }
+   ]
+  },
+  "options": {
+   "type": "checkbox",
+   "name": "options",
+   "labelHtml": "Options",
+   "children": [
+    {
+     "value": "Wifi",
+     "selected": true
+    },
+    {
+     "value": "Parking",
+     "selected": false
+    },
+    {
+     "value": "Breakfast",
+     "selected": true
+    }
+   ]
+  },
+  "accord": {
+   "type": "checkbox",
+   "name": "accord",
+   "labelHtml": "Agreement",
+   "children": [
+    {
+     "value": "I agree",
+     "selected": true
+    }
+   ]
+  },
+  "langues": {
+   "type": "select",
+   "name": "langues",
+   "labelHtml": "Languages",
+   "value": [
+    "fr",
+    "zh"
+   ],
+   "children": [
+    {
+     "value": "fr",
+     "selected": true,
+     "displayValue": "Français"
+    },
+    {
+     "value": "en",
+     "selected": false,
+     "displayValue": "English"
+    },
+    {
+     "value": "zh",
+     "selected": true,
+     "displayValue": "Chinese"
+    }
+   ]
+  },
+  "ville": {
+   "type": "select",
+   "name": "ville",
+   "labelHtml": "City",
+   "value": "lyon",
+   "children": [
+    {
+     "value": "paris",
+     "selected": false,
+     "displayValue": "Paris"
+    },
+    {
+     "value": "lyon",
+     "selected": true,
+     "displayValue": "Lyon"
+    }
+   ]
+  },
+  "commentaire": {
+   "type": "text",
+   "name": "commentaire",
+   "labelHtml": "Comment",
+   "value": "Très bien, 谢谢 — Ελλάδα"
+  },
+  "photo": {
+   "type": "img",
+   "name": "photo",
+   "labelHtml": "Photo",
+   "value": "photo",
+   "att_type": true
+  },
+  "signature": {
+   "type": "signature",
+   "name": "signature",
+   "labelHtml": "Signature",
+   "value": "data:image/png;base64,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",
+   "att_type": false
+  },
+  "satisfaction": {
+   "type": "radio_group",
+   "name": "satisfaction",
+   "labelHtml": "Satisfaction",
+   "children": {
+    "Welcome": "Good",
+    "Room": "Very good"
+   }
+  },
+  "equipements": {
+   "type": "checkbox_group",
+   "name": "equipements",
+   "labelHtml": "Equipment",
+   "children": {
+    "Room": [
+     {
+      "value": "TV",
+      "selected": true
+     },
+     {
+      "value": "Desk",
+      "selected": false
+     }
+    ],
+    "Bathroom": [
+     {
+      "value": "Bath",
+      "selected": false
+     },
+     {
+      "value": "Shower",
+      "selected": true
+     }
+    ]
+   }
+  },
+  "pieces": {
+   "type": "file",
+   "name": "pieces",
+   "labelHtml": "Files",
+   "value": [
+    "r1_C80C80_plan.pdf_C80C80_1",
+    "r1_C80C80_notes.txt_C80C80_2"
+   ],
+   "att_type": true
+  },
+  "tableau": {
+   "type": "grid",
+   "name": "tableau",
+   "labelHtml": "Table",
+   "value": ""
+  },
+  "groupe": {
+   "type": "ion-card",
+   "name": "groupe",
+   "labelHtml": "Group",
+   "children": {
+    "code": {
+     "type": "barcode",
+     "name": "code",
+     "labelHtml": "Code",
+     "value": "AB-123"
+    }
+   }
+  }
+ },
+ "form": {
+  "formulaire": [
+   {
+    "type": "datetime",
+    "name": "date_visite",
+    "config": {
+     "display_format": "DD/MM/YYYY",
+     "html": "<p>Visit date</p>"
+    }
+   },
+   {
+    "type": "time",
+    "name": "heure_visite",
+    "config": {
+     "display_format": "HH:mm",
+     "html": "<p>Visit time</p>"
+    }
+   },
+   {
+    "type": "text",
+    "name": "nom",
+    "config": {
+     "html": "<p>Name</p>"
+    }
+   }
+  ]
+ }
+}

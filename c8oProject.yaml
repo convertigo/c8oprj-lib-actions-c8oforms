@@ -34,5 +34,6 @@
   ↓forms_fill_PDF [sequences.GenericSequence]: 🗏 sequences/forms_fill_PDF.yaml
   ↓forms_notify_response_simple_by_mail_simple [sequences.GenericSequence]: 🗏 sequences/forms_notify_response_simple_by_mail_simple.yaml
   ↓initSMTP [sequences.GenericSequence]: 🗏 sequences/initSMTP.yaml
+  ↓pdf_template_fields [sequences.GenericSequence]: 🗏 sequences/pdf_template_fields.yaml
   ↓Project_reference [references.ProjectSchemaReference]: 
     projectName: C8Oforms

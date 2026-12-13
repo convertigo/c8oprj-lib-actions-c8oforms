@@ -4,566 +4,342 @@ comment: |
       "wideLogo": true,
       "en": {
           "displayName": "<p>Fill out a PDF document</p>",
-          "comment"    : "Fills out a PDF form from the form responses using a template PDF file."
+          "comment": "Fills out a PDF form from the form responses using a template PDF file."
       },
       "fr": {
           "displayName": "<p>Remplir un document PDF</p>",
-          "comment"    : "Remplit un formulaire PDF à partir des réponses du formulaire à l''aide d''un fichier PDF modèle. "
+          "comment": "Remplit un formulaire PDF à partir des réponses du formulaire à l''aide d''un fichier PDF modèle. "
       },
       "es": {
           "displayName": "<p>Completa un documento PDF</p>",
-          "comment"    : "Completa un formulario PDF a partir de las respuestas del formulario utilizando un archivo PDF de plantilla."
+          "comment": "Completa un formulario PDF a partir de las respuestas del formulario utilizando un archivo PDF de plantilla."
       },
       "it": {
           "displayName": "<p>Compila un documento PDF</p>",
-          "comment"    : "Compila un modulo PDF dalle risposte del modulo utilizzando un file PDF modello."
+          "comment": "Compila un modulo PDF dalle risposte del modulo utilizzando un file PDF modello."
+      },
+      "zh": {
+          "displayName": "<p>填写 PDF 文档</p>",
+          "comment": "使用 PDF 模板文件，根据表单回复填写 PDF 表单。"
       }
   }'
-↓Input_variables [steps.InputVariablesStep-1615311582853]: 
-↓Iterator [steps.IteratorStep-1615311582856]: 
-  isEnabled: false
-  sourceDefinition: 
-    - xmlizable: 
-      - ↑classname: com.twinsoft.convertigo.beans.common.XMLVector
-      - com.twinsoft.convertigo.beans.common.XMLVector: 
-        - java.lang.String: 
-          - ↑value: 1615311582853
-        - java.lang.String: 
-          - ↑value: ./doc
-  ↓SequenceSaveCurrentItem [steps.SimpleStep-1615453550403]: 
-    expression: var currentItem = item;
-  ↓fields [steps.XMLComplexStep-1615311582859]: 
-    nodeName: fields
-  ↓jSource [steps.SourceStep-1615311582862]: 
-    sourceDefinition: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.common.XMLVector
-        - com.twinsoft.convertigo.beans.common.XMLVector: 
-          - java.lang.String: 
-            - ↑value: 1615311582859
-          - java.lang.String: 
-            - ↑value: .
-    variableName: nl
-  ↓Iterator [steps.IteratorStep-1615311582865]: 
-    sourceDefinition: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.common.XMLVector
-        - com.twinsoft.convertigo.beans.common.XMLVector: 
-          - java.lang.String: 
-            - ↑value: 1615311582856
-          - java.lang.String: 
-            - ↑value: ./resp/*
-    ↓computeFields [steps.SimpleStep-1615311582868]: 
-      expression: |
-        'var xPath = context.getXpathApi();
-        
-        var name = item.getNodeName();
-        
-        var xLabel = xPath.selectSingleNode(item, "./label");
-        var internalLabel = xLabel != null ? ''''+xLabel.getTextContent() : "";
-        
-        var xLabelHtml = xPath.selectSingleNode(item, "./labelHtml");
-        var internalLabelHtml = xLabelHtml != null ? ''''+xLabelHtml.getTextContent() : "";
-        
-        var xName = xPath.selectSingleNode(item, "./name");
-        var internalName = xName != null ? ''''+xName.getTextContent() : "";
-        
-        var xType = xPath.selectSingleNode(item, "./type");
-        var internalType = xType != null ? ''''+xType.getTextContent() : "";
-        
-        var internalValue = "";
-        
-        switch (internalType) {
-        	case ''checkbox'':
-        		var xItems = xPath.selectNodeIterator(item, "./children/item");
-        		var i = 0;
-        		while((xItem=xItems.nextNode()) != null){
-        			i++;
-        			var xSelected = xPath.selectSingleNode(xItem, "./selected");
-        			if(xSelected != null){
-        				var normalizeName = com.twinsoft.convertigo.engine.util.StringUtils.normalize(internalName + "_" + i);
-        				var fieldNode = context.addTextNode(nl.item(0), normalizeName, ''''+xSelected.getTextContent() == "true" ? "On" : "Off");
-        				if(normalizeName != internalName + "_" + i){
-        					fieldNode.setAttribute("originalKeyName", internalName + "_" + i);
-        				}
-        				/*
-        				if((''''+xSelected.getTextContent()) == "true"){
-        					context.addTextNode(nl.item(0), internalName + "_" + i, "On");
-        				}else{
-        					context.addTextNode(nl.item(0), internalName + "_" + i, "Off");
-        				}*/
-        			}
-        		}
-        		break;
-        	case ''radio'':
-        		//TODO
-        	default:
-        		var xValue = xPath.selectSingleNode(item, "./value");
-        		internalValue = xValue != null ? xValue.getTextContent() : "";		
-        		var normalizeName = com.twinsoft.convertigo.engine.util.StringUtils.normalize(internalName);
-        		var fieldNode = context.addTextNode(nl.item(0), normalizeName, internalValue);
-        		if(normalizeName != internalName){
-        			fieldNode.setAttribute("originalKeyName", internalName);
-        		}
-        }'
-  ↓Fill_Form_PDF [steps.PdfFormStep-1615311582871]: 
-    fieldsList: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: SOURCE
-          - com.twinsoft.convertigo.beans.common.XMLVector: 
-            - java.lang.String: 
-              - ↑value: 1615311582859
-            - java.lang.String: 
-              - ↑value: .
-    filePath: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: JS
-          - →→: forms_input_pdf_path
-    targetFile: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: JS
-          - →→: path
-  ↓Call_Transaction [steps.TransactionStep-1615397498827]: 
-    sourceTransaction: C8Oforms.c8oforms_response_fs.PutDocumentAttachmentFromFile
-    ↓_use_attname [variables.StepVariable-1615397548530]: 
-      description: Attachment name
-    ↓_use_attpath [variables.StepVariable-1615397548532]: 
-      description: Attachment path  This path is either absolute or relative to Convertigo environment. Relative paths starting with:<br/><br/>• <span class="computer">./</span> are relative to Convertigo workspace,<br/>• <span class="computer">.//</span> are relative to current project folder. <br/><br/>
-    ↓_use_docid [variables.StepVariable-1615397548534]: 
-      description: Document ID
-    ↓_use_attcontent_type [variables.StepVariable-1615397548536]: 
-      description: Attachment ContentType  Define the ContentType of the attachment. This is the ContentType returned when the attachment is requested.
-  ↓Delete_file [steps.DeleteStep-1615397419746]: 
-    sourcePath: path
-  ↓Call_Transaction2 [steps.TransactionStep-1615465301061]: 
-    sourceTransaction: C8Oforms.c8oforms_response_fs.PostDocumentJBASE
-    ↓_use_json_base [variables.StepVariable-1615465485624]: 
-      description: (string) – JSON use as a base for the document (js object). Optional
-    ↓_id [variables.StepVariable-1615465485626]: 
-      description: Document id
-  ↓generateUniquePath [steps.SimpleStep-1615397273864]: 
-    expression: |
-      '//imports and utils
-      var  XMLUtils = use(''com.twinsoft.convertigo.engine.util.XMLUtils'');
-      // Define var isWindows to detect unix like system or not
-      var isWindows = org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
-      // Define separator switch os
-      var separator = isWindows ? "\\" :"/";
-      // function to generate pseudo random char
-      var result           = '''';
-      var characters       = ''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'';
-      var charactersLength = characters.length;
-      for ( var i = 0; i < 10; i++ ) {
-      	result += characters.charAt(Math.floor(Math.random() * charactersLength));
-      }
-      
-      
-      // generate a path to put generated PDF
-      var path = _use_attpath = com.twinsoft.convertigo.engine.Engine.theApp.databaseObjectsManager.getOriginalProjectByName("lib_Actions_C8Oforms").getDirPath() + separator+"csv"+separator  +new Date().getTime()+"_"+result;
-      
-      // get response docID
-      var _use_docid = _id = (JSON.parse(''''+XMLUtils.XmlToJson(currentItem, true, true)))["doc"]["_id"];
-      
-      // get current action
-      var currentAction = JSON.parse(currentAction)["item"];
-      // get current action name
-      var currentActionName = currentAction["name"];
-      // get current action executing sequence
-      //var currentSeq = Object.keys(currentAction["actions"])[0];
-      
-      // generate an attachment name to put generated PDF
-      var _use_attname = currentActionName + ".pdf";
-      // define attachment type
-      var _use_attcontent_type = "application/pdf";
-      
-      // set a value to an action 
-      var _use_json_base = {"actionsValue":{}};
-      _use_json_base["actionsValue"][currentActionName] = {"value":_use_attname, "valueType": "attachment"};
-      _use_json_base = "" + JSON.stringify(_use_json_base);
-      log.debug("actionsValue=>"+_use_json_base);
-      
-      
-      log.warn("has_exec");'
-↓generateUniquePath [steps.SimpleStep-1619790822194]: 
+↓fillPdf [steps.SimpleStep-1797300000001]: 
   expression: |
-    '//imports and utils
-    var  XMLUtils = use(''com.twinsoft.convertigo.engine.util.XMLUtils'');
-    // Define var isWindows to detect unix like system or not
-    var isWindows = org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
-    // Define separator switch os
-    var separator = isWindows ? "\\" :"/";
-    // function to generate pseudo random char
-    var result           = '''';
-    var characters       = ''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'';
-    var charactersLength = characters.length;
-    for ( var i = 0; i < 10; i++ ) {
-    	result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    
-    
-    // generate a path to put generated PDF
-    var path = _use_attpath = com.twinsoft.convertigo.engine.Engine.theApp.databaseObjectsManager.getOriginalProjectByName("lib_Actions_C8Oforms").getDirPath() + separator+"csv"+separator  +new Date().getTime()+"_"+result;
-    
-    // get response docID
-    var _use_docid = _id = (JSON.parse(''''+XMLUtils.XmlToJson(doc, true, true))).variables["variable"]["_id"];
-    
-    // get current action
-    var currentAction = JSON.parse(currentAction)["item"];
-    // get current action name
-    var currentActionName = currentAction["name"];
-    // get current action executing sequence
-    //var currentSeq = Object.keys(currentAction["actions"])[0];
-    
-    // generate an attachment name to put generated PDF
-    var _use_attname = currentActionName + ".pdf";
-    // define attachment type
+    '// The Fill out a PDF document step (js/fill_pdf.js, js/fill_pdf_pdfbox.js). Every value of the response is written
+    // into the field of the template of the same name; the PDF is attached to the response and named in actionsValue as
+    // 1.0.68 did. Nothing of the response is logged: only names of fields and codes.
+    include("js/fill_pdf.js");
+    include("js/fill_pdf_pdfbox.js");
+    var XMLUtils = com.twinsoft.convertigo.engine.util.XMLUtils;
+    var separator = org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS ? "\\" : "/";
+    var workDir = context.getProjectDirectory() + separator + "csv" + separator;
+    var attachPdf = false;
+    // the PDF this step makes, deleted by the step cleanup whether it is attached or not
+    var madeFile = null;
+    var stopError = null;
+    var _use_attname = null;
+    var _use_attpath = null;
+    var _use_docid = null;
     var _use_attcontent_type = "application/pdf";
-    
-    // set a value to an action 
-    var _use_json_base = {"actionsValue":{}};
-    _use_json_base["actionsValue"][currentActionName] = {"value":_use_attname, "valueType": "attachment"};
-    _use_json_base = "" + JSON.stringify(_use_json_base);
-    log.debug("actionsValue=>"+_use_json_base);
-    
-    
-    log.warn("has_exec");'
-  isEnabled: false
-↓DefineFlatenize [steps.SimpleStep-1619788214494]: 
-  expression: |
-    '//function flatenize
-    var flatenize = function (doc, prefix, resp, myid) {
-        for (var property in doc) {
-            try {
-                if (doc[property].type != undefined) {
-                    if (doc[property].type == "ion-card") {
-                        flatenize(doc[property]["children"], "", resp, myid);
-                    }
-                    else if (doc[property].type == "radio_group") {
-    					log.warn("radio group is not supported by forms_fill_PDF action")
-                        /* not supported for now
-    					for (var ninos in doc[property].children) {
-    						resp.push({[doc[property]["name"]]:""})
-                        }
-    					*/
-                    }
-                    else if (doc[property].type == "checkbox" || doc[property].type == "radio") {
-    					/* supported */
-                        for (var child in doc[property].children) {
-    						resp[doc[property]["name"]+"_"+(child*1+1)] = doc[property].children[child].selected ? "On" : "Off";
-                        }
-                    }
-    				else if (doc[property].type == "radio") {
-    					log.warn("radio is not supported by forms_fill_PDF action")
-    					/* not supported for now
-                        for (var child in doc[property].children) {
-    						var obj ={};
-    						obj[doc[property]["name"]] = doc[property].children[child].selected ? "On" : "Off";
-    						resp.push(obj);
-                        }
-    					*/
-                    }
-                    else if (doc[property].type == "location") {
-    					/* supported */
-    					var elem = doc[property]["name"];
-                        var val = doc[property].value;
-                        var formattedAddress = (val.addr != undefined) ? val.addr.FormattedAddress : null;
-                        var bBox = (val.bounding_box != undefined) ? val.bounding_box : undefined;
-                        var coordinates = (val.gps != undefined) ? val.gps : null;
-                        var showFormattedAddress = (formattedAddress != undefined && formattedAddress.length > 0) ? true : false;
-                        var showBbox = (bBox != undefined) ? true : false;
-                        var showCoordinates = (!showFormattedAddress && !showBbox) ? true : false;
-    					var value = "";
-    					if(resp[elem] == undefined){
-    						
-    					}
-    					else if (resp[elem][''showBbox'']) {
-    	                    var bboxTopLeftLat = resp[elem]["value"]["bounding_box"]["topLeft"]["lat"];
-    	                    var bboxTopLeftLong = resp[elem]["value"]["bounding_box"]["topLeft"]["lon"];
-    	                    var bboxbottomRightLat = resp[elem]["value"]["bounding_box"]["bottomRight"]["lat"];
-    	                    var bboxbottomRightLong = resp[elem]["value"]["bounding_box"]["bottomRight"]["lon"];
-    	                    value = "Bounding Box : " + bboxTopLeftLat + " " + bboxTopLeftLong + " " + bboxbottomRightLat + " " + bboxbottomRightLong + " ";
-    	                }
-    	                else if (resp[elem][''showFormattedAddress'']) {
-    	                    value = resp[elem]["value"]["addr"]["FormattedAddress"];
-    	                }
-    	                else if (resp[elem][''showCoordinates'']) {
-    	                    var latitude = resp[elem]["value"]["gps"]["latitude"];
-    	                    var longitude = resp[elem]["value"]["gps"]["longitude"];
-    	                    var accuracy = resp[elem]["value"]["gps"]["accuracy"];
-    	                    value = "Latitude: " + latitude + " Longitude: " + longitude + " Accuracy: " + accuracy + " meters";
-    	                }
-    					resp[doc[property]["name"]] = value
-                    }
-                    else if (doc[property].type == "checkbox_group") {
-    					log.warn("checkbox group is not supported by forms_fill_PDF action");
-                        /* not supported for now
-                        for (var ninos in doc[property].children) {
-                            resp.push({[doc[property]["name"]]:""})
-                        }
-    					*/
-                    }
-                    else if (doc[property].type == "file") {
-    					log.warn("file is not supported by forms_fill_PDF action");
-                        /*	not supported for now
-    						if (doc[property].value != "") {
-                            var str = "";
-    						var arrayVal = [];
-                            for (var elem in doc[property]["value"]) {
-                                //str == "" ? str = doc[property]["value"][elem] : str += "," + doc[property]["value"][elem];
-    							arrayVal.push(doc[property]["value"][elem]);
-                            }
-                            resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": arrayVal, "type": doc[property].type, "name":  doc[property].name })
-                        }
-                        else {
-                            resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": [], "type": doc[property].type, "name":  doc[property].name })
-                        }*/
-                    }
-                    else if(doc[property].type == "grid") {
-    					log.warn("grid is not supported by forms_fill_PDF action");
-                        /* grid is not supported 
-    					if (doc[property].value != undefined) {
-                            // if grid value is a string
-                            if(typeof(doc[property].value) == "string"){
-                                resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": doc[property]["value"], "type": doc[property].type, "name":  doc[property].name })
-                            }
-                            else if(Object.keys(doc[property].value).length > 0){
-                                var all = null;
-                                for(var i in doc[property].value){
-                                    // if its a row
-                                    if(typeof(doc[property].value[i]) == "string"){
-                                        all = false;
-                                    }
-                                    // if its all data
-                                    else{
-                                        all = true;
-                                    }
-                                    break;
-                                }
-                                resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": doc[property]["value"], "type": doc[property].type, "all": all, "name":  doc[property].name })
-                            }
-    						else{
-                            	resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": "", "type": doc[property].type, "name":  doc[property].name})
-                        	}
-                        }
-                        else{
-                            resp.push({ "key": prefix != "" ? prefix + "(" + doc[property]["labelHtml"] + ")" : doc[property]["labelHtml"], "value": "", "type": doc[property].type, "name":  doc[property].name})
-                        }*/
-                    }
-    				else if(doc[property].type == "img" || doc[property].type == "signature") {
-    					// base64 is no longer more inserted into doc[property].value we will search it from document attachments
-    					if(doc[property].att_type == true){
-    						resp[doc[property]["name"]] = {att_type: true, name: doc[property].value};
-    					}
-    					//legacy mode base64 was inserted directly into doc[property].value;
-    					else{
-    						resp[doc[property]["name"]] = doc[property].value;
-    					}
-    				}
-                    else {
-    					/* others are supported*/
-    					resp[doc[property]["name"]] = doc[property].value;
-                    }
-    
-                }
-            }
-            catch (e) {
-                log.error("[forms_fill_PDF] an error occurred while computing values: \n" + JSON.stringify(e));
-            }
-        }
+    var _use_json_base = null;
+    var _id = null;
+    // the settings of the step (variables of this sequence)
+    var settings = {
+    	language: typeof c8oforms_language == "undefined" ? null : c8oforms_language,
+    	template: typeof forms_input_pdf_path == "undefined" ? null : forms_input_pdf_path,
+    	display: typeof forms_pdf_display_values == "undefined" ? null : forms_pdf_display_values,
+    	flatten: typeof forms_pdf_flatten == "undefined" ? null : forms_pdf_flatten,
+    	stopOnError: typeof forms_pdf_stop_on_error == "undefined" ? null : forms_pdf_stop_on_error,
+    	fileName: typeof forms_pdf_file_name == "undefined" ? null : forms_pdf_file_name,
+    	fonts: typeof pdf_fonts == "undefined" ? null : pdf_fonts
     };
-    
-    
-    function makeid(length) {
-        var result           = '''';
-        var characters       = ''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'';
-        var charactersLength = characters.length;
-        for ( var i = 0; i < length; i++ ) {
-          result += characters.charAt(Math.floor(Math.random() * 
-     charactersLength));
-       }
-       return result;
-    }
-    var filesToDelete = [];'
-↓ComputeFieldsWIthFlatenize [steps.SimpleStep-1619788167814]: 
-  expression: |
-    // convert XML to JSON doc
-    var jDoc = JSON.parse('' + com.twinsoft.convertigo.engine.util.XMLUtils.XmlToJson(doc, true, true));
-    var resp = {};
-    flatenize(jDoc.variable.resp, "", resp, jDoc.variable._id);
-    
-    var _use_docid = jDoc.variable._id;
-↓jIterator [steps.SimpleIteratorStep-1634225730926]: 
-  expression: Object.keys(resp)
-  ↓jIf [steps.IfStep-1634225752240]: 
-    condition: resp[item].att_type === true
-    ↓getAttachmentName [steps.SimpleStep-1634225942156]: 
-      expression: |
-        var _use_attname = resp[item].name;
-        b64Value = "";
-        var fileName = new Date().getTime() + "_" + makeid(20);
-        var dir = context.getProjectDirectory()+"/csv/";
-        var _use_attpath = dir + fileName;
-        log.warn("_use_attpath log" + _use_attpath);
-        filesToDelete.push(_use_attpath)
-      output: true
-    ↓Call_Transaction [steps.TransactionStep-1634225772700]: 
-      output: true
-      sourceTransaction: C8Oforms.c8oforms_response_fs.GetDocumentAttachment
-      ↓_use_attname [variables.StepVariable-1634225819646]: 
-        description: Attachment name
-      ↓_use_docid [variables.StepVariable-1634225819648]: 
-        description: Document ID
-      ↓_use_attpath [variables.StepVariable-1634225819650]: 
-        description: Attachment path  This path is either absolute or relative to Convertigo environment. Relative paths starting with:<br/><br/>• <span class="computer">./</span> are relative to Convertigo workspace,<br/>• <span class="computer">.//</span> are relative to current project folder. <br/><br/>
-    ↓jSimpleSource1 [steps.SimpleSourceStep-1634564483589]: 
-      sourceDefinition: 
-        - xmlizable: 
-          - ↑classname: com.twinsoft.convertigo.beans.common.XMLVector
-          - com.twinsoft.convertigo.beans.common.XMLVector: 
-            - java.lang.String: 
-              - ↑value: 1634225772700
-            - java.lang.String: 
-              - ↑value: ./document/couchdb_output/_c8oMeta/headers/Content_Type/text()
-      variableName: contentType
-    ↓setContentType [steps.SimpleStep-1634564564291]: 
-      expression: var fileName2 = fileName +"." +contentType.split("/")[1];
-    ↓Rename_file [steps.RenameStep-1634564646852]: 
-      newName: fileName2
-      sourcePath: _use_attpath
-    ↓setB64Value [steps.SimpleStep-1634227778896]: 
-      expression: |
-        'resp[item] = dir + fileName2;
-        log.warn("just before");
-        
-        var f = new java.io.File(dir + fileName2).exists();
-        log.warn("testing file exists : "+ f);
-        var index = filesToDelete.indexOf(_use_attpath);
-        if( index != -1){
-        	filesToDelete[index] =  dir + fileName2;
-        }
-        else{
-        	filesToDelete.push(dir + fileName2);
-        }'
-      output: true
-↓InsertData [steps.SimpleStep-1634225626617]: 
-  expression: |
-    'var strDoc = JSON.stringify(resp);
-    
-    
-    // Define var isWindows to detect unix like system or not
-    var isWindows = org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS;
-    // Define separator switch os
-    var separator = isWindows ? "\\" :"/";
-    // function to generate pseudo random char
-    var result           = '''';
-    var characters       = ''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'';
-    var charactersLength = characters.length;
-    for ( var i = 0; i < 10; i++ ) {
-    	result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    
-    
-    // generate a path to put generated PDF
-    var path = _use_attpath = com.twinsoft.convertigo.engine.Engine.theApp.databaseObjectsManager.getOriginalProjectByName("lib_Actions_C8Oforms").getDirPath() + separator+"csv"+separator  +new Date().getTime()+"_"+result;
-    
-    // get response docID
-    _use_docid = _id = jDoc.variable._id;
-    
-    // get current action
-    var currentAction = JSON.parse(currentAction);
-    // get current action name
-    var currentActionName = currentAction["name"];
-    try{
-    	// try to get original name of the pdf file
-    	currentActionName = Object.entries(currentAction.actions).find(([key,value]) => {return value.enabled})[1].vars.forms_input_pdf_path.original_name
+    var lang = c8oFillPdf.language(settings.language);
+    var stopOnError = c8oFillPdf.isTrue(settings.stopOnError);
+    var where = "";
+    var report = function (code, params, details) {
+    	if (stopOnError && stopError == null) {
+    		stopError = { code: "fill_pdf_" + code, message: c8oFillPdf.message(code, lang, params), details: details == null ? "" : "" + details };
+    	}
+    };
+    // the files this step left here more than an hour ago (a step stopped by the engine)
+    try {
+    	new java.io.File(workDir).mkdirs();
+    	var old = new java.io.File(workDir).listFiles();
+    	for (var o = 0; old != null && o < old.length; o++) {
+    		if (/^fill_pdf_/.test("" + old[o].getName()) && old[o].lastModified() < java.lang.System.currentTimeMillis() - 3600000) {
+    			old[o]["delete"]();
+    		}
+    	}
     }
     catch (e) {
+    	// nothing to clear
     }
-    
-    // get current action executing sequence
-    //var currentSeq = Object.keys(currentAction["actions"])[0];
-    
-    // generate an attachment name to put generated PDF
-    var _use_attname = currentActionName + (currentActionName.indexOf(".pdf") == (currentActionName.length - 4) ? "" : ".pdf");
-    // define attachment type
-    var _use_attcontent_type = "application/pdf";
-    
-    // set a value to an action 
-    var _use_json_base = {"actionsValue":{}};
-    _use_json_base["actionsValue"][currentActionName] = {"value":_use_attname, "valueType": "attachment"};
-    _use_json_base = "" + JSON.stringify(_use_json_base);
-    log.debug("actionsValue=>"+_use_json_base);
-    
-    
-    log.warn("has_exec");'
-↓Fill_Form_PDF [steps.PdfFormStep-1619789928700]: 
-  fieldsList: 
-    - xmlizable: 
-      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-      - SmartType: 
-        - ↑mode: JS
-        - →→: strDoc
-  filePath: 
-    - xmlizable: 
-      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-      - SmartType: 
-        - ↑mode: JS
-        - →→: forms_input_pdf_path
-  targetFile: 
-    - xmlizable: 
-      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-      - SmartType: 
-        - ↑mode: JS
-        - →→: path
-↓Call_Transaction [steps.TransactionStep-1619789928703]: 
-  sourceTransaction: C8Oforms.c8oforms_response_fs.PutDocumentAttachmentFromFile
-  ↓_use_attname [variables.StepVariable-1619789928706]: 
-    description: Attachment name
-  ↓_use_attpath [variables.StepVariable-1619789928709]: 
-    description: Attachment path  This path is either absolute or relative to Convertigo environment. Relative paths starting with:<br/><br/>• <span class="computer">./</span> are relative to Convertigo workspace,<br/>• <span class="computer">.//</span> are relative to current project folder. <br/><br/>
-  ↓_use_docid [variables.StepVariable-1619789928712]: 
-    description: Document ID
-  ↓_use_attcontent_type [variables.StepVariable-1619789928715]: 
-    description: Attachment ContentType  Define the ContentType of the attachment. This is the ContentType returned when the attachment is requested.
-↓Delete_file [steps.DeleteStep-1619789928718]: 
-  sourcePath: path
-↓Call_Transaction2 [steps.TransactionStep-1619789928721]: 
-  sourceTransaction: C8Oforms.c8oforms_response_fs.PostDocumentJBASE
-  ↓_use_json_base [variables.StepVariable-1619789928724]: 
-    description: (string) – JSON use as a base for the document (js object). Optional
-  ↓_id [variables.StepVariable-1619789928727]: 
-    description: Document id
-↓jIterator_1 [steps.SimpleIteratorStep-1634565973280]: 
-  expression: filesToDelete
-  ↓Delete_file [steps.DeleteStep-1634566012874]: 
-    sourcePath: item
+    var images = [];
+    try {
+    	var jDoc = JSON.parse("" + XMLUtils.XmlToJson(doc, true, true)).variable;
+    	var form = null;
+    	try {
+    		form = JSON.parse("" + XMLUtils.XmlToJson(originalDoc, true, true)).variable;
+    	}
+    	catch (e) {
+    		// an engine that gives no stored form: dates keep their default format, the PDF its 1.0.68 name
+    	}
+    	var step = null;
+    	try {
+    		step = JSON.parse("" + currentAction);
+    	}
+    	catch (e) {
+    		step = {};
+    	}
+    	where = "form " + (form != null ? form._id : "") + " step " + step.name;
+    	var display = c8oFillPdf.isTrue(settings.display);
+    	var flat = c8oFillPdf.flatten(jDoc.resp, { display: display, language: lang, form: form });
+    	if (flat.notes.length > 0) {
+    		log.info("[forms_fill_PDF] " + where + ": components not written into a PDF: " + flat.notes.map(function (note) { return note.name + " (" + note.code + ")"; }).join(", "));
+    	}
+    	var random = ("" + java.util.UUID.randomUUID()).replace(/-/g, "");
+    	// the photos and signatures kept as attachments of the response, read into this folder for the fill only
+    	var fsclient = com.twinsoft.convertigo.engine.Engine.theApp.couchDbManager.getFullSyncClient();
+    	for (var key in flat.entries) {
+    		var entry = flat.entries[key];
+    		if (entry.kind == "image" && entry.attachment != null) {
+    			var image = new java.io.File(workDir + "fill_pdf_" + random + "_img" + images.length);
+    			images.push(image);
+    			try {
+    				fsclient.getDocumentAttachment("c8oforms_response_fs", "" + jDoc._id, "" + entry.attachment, new java.util.HashMap(), image);
+    				if (image.isFile() && image.length() > 0) {
+    					entry.file = "" + image.getAbsolutePath();
+    				}
+    			}
+    			catch (e) {
+    				log.warn("[forms_fill_PDF] " + where + ": the image of " + key + " cannot be read: " + c8oFillPdfBox.javaMessage(e));
+    			}
+    		}
+    	}
+    	var target = workDir + "fill_pdf_" + random + ".pdf";
+    	madeFile = target;
+    	var fonts = (settings.fonts == null ? "" : "" + settings.fonts).split(/[;,]/).filter(function (path) { return path.trim() != ""; });
+    	var result = c8oFillPdfBox.fill({
+    		template: settings.template == null ? "" : "" + settings.template,
+    		target: target,
+    		entries: flat.entries,
+    		display: display,
+    		flatten: c8oFillPdf.isTrue(settings.flatten),
+    		fontPaths: fonts,
+    		log: log
+    	});
+    	if (result.error) {
+    		log.error("[forms_fill_PDF] " + where + ": no PDF made, " + result.error + (result.detail ? " (" + result.detail + ")" : ""));
+    		report(result.error, {}, result.error);
+    	}
+    	else {
+    		if (result.errors.length > 0) {
+    			log.warn("[forms_fill_PDF] " + where + ": fields not written: " + result.errors.map(function (error) { return error.field + " (" + error.code + ")"; }).join(", "));
+    			report("field_error", { field: result.errors[0].field, reason: result.errors[0].code }, result.errors.map(function (error) { return error.field; }).join(", "));
+    		}
+    		if (result.unmatched.length > 0) {
+    			log.warn("[forms_fill_PDF] " + where + ": fields of the template no component gives a value to: " + result.unmatched.join(", "));
+    			report("unmatched_fields", { fields: result.unmatched.join(", ") }, result.unmatched.join(", "));
+    		}
+    		if (result.fonts.length > 0) {
+    			log.info("[forms_fill_PDF] " + where + ": fields written with another font than the template''s: " + result.fonts.map(function (used) { return used.field + " (" + used.font + ")"; }).join(", "));
+    		}
+    		log.debug("[forms_fill_PDF] " + where + ": " + result.filled + " fields filled, " + result.skipped.length + " left empty");
+    		if (stopError == null) {
+    			var name = c8oFillPdf.documentName(step, form, settings.fileName);
+    			_use_docid = _id = "" + jDoc._id;
+    			_use_attpath = target;
+    			_use_attname = name.attachment;
+    			var base = { actionsValue: {} };
+    			base.actionsValue[name.key] = { value: name.attachment, valueType: "attachment" };
+    			_use_json_base = JSON.stringify(base);
+    			attachPdf = true;
+    		}
+    	}
+    }
+    catch (e) {
+    	log.error("[forms_fill_PDF] " + where + ": " + c8oFillPdfBox.javaMessage(e));
+    	report("write_failed", {}, "");
+    }
+    finally {
+    	for (var i = 0; i < images.length; i++) {
+    		images[i]["delete"]();
+    	}
+    }'
+↓ifAttach [steps.IfStep-1797300000002]: 
+  condition: attachPdf
+  ↓Call_Transaction [steps.TransactionStep-1619789928703]: 
+    sourceTransaction: C8Oforms.c8oforms_response_fs.PutDocumentAttachmentFromFile
+    ↓_use_attname [variables.StepVariable-1619789928706]: 
+      description: Attachment name
+    ↓_use_attpath [variables.StepVariable-1619789928709]: 
+      description: Attachment path  This path is either absolute or relative to Convertigo environment. Relative paths starting with:<br/><br/>• <span class="computer">./</span> are relative to Convertigo workspace,<br/>• <span class="computer">.//</span> are relative to current project folder. <br/><br/>
+    ↓_use_docid [variables.StepVariable-1619789928712]: 
+      description: Document ID
+    ↓_use_attcontent_type [variables.StepVariable-1619789928715]: 
+      description: Attachment ContentType  Define the ContentType of the attachment. This is the ContentType returned when the attachment is requested.
+  ↓Call_Transaction2 [steps.TransactionStep-1619789928721]: 
+    sourceTransaction: C8Oforms.c8oforms_response_fs.PostDocumentJBASE
+    ↓_use_json_base [variables.StepVariable-1619789928724]: 
+      description: (string) – JSON use as a base for the document (js object). Optional
+    ↓_id [variables.StepVariable-1619789928727]: 
+      description: Document id
+↓cleanup [steps.SimpleStep-1797300000003]: 
+  expression: |
+    '// the PDF made is in the response now (or was not kept)
+    if (madeFile != null) {
+    	new java.io.File(madeFile)["delete"]();
+    }'
+↓ifStop [steps.IfStep-1797300000004]: 
+  condition: stopError != null
+  ↓error [steps.JsonToXmlStep-1797300000005]: 
+    jsonObject: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: JS
+          - →→: stopError
+    key: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: PLAIN
+          - →→: error
 ↓originalDoc [variables.RequestableVariable-1619790461009]: 
 ↓doc [variables.RequestableVariable-1619790458721]: 
+↓currentAction [variables.RequestableVariable-1797300000010]: 
+  comment: The step of the flow, as C8Oforms gives it (its name, its settings).
 ↓forms_input_pdf_path [variables.RequestableVariable-1615311582886]: 
   comment: |
     '{
         "en": {
             "displayName": "<p>PDF template file</p>",
-            "comment"    : "Fill in the dynamic PDF file you want to use as a template. You can use, for example, <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a> to make your PDF dynamic, either from a new PDF or from ''an existing one. <br/> The name of the PDF fields must be identical to the technical identifiers of the fields in your form. <br/>Only the fields \"input text\", \"checkbox\", \"date\", \"time\", \"camera\", \"group\", \"barcode\", \"signature\", and \"location\" are supported. <Br / > For the checkboxes, each box of the PDF must have the technical name + \"_1\", + \"_2\" etc ..."
+            "comment": "The PDF with form fields to fill. You can make one with, for example, <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a>, from a new document or an existing one.<br/>Each field of the PDF takes the value of the component whose technical name it bears: a text, a date, a time, a choice (radio button, list or combo box of the PDF, by value or label), a photo or a signature (image button of the PDF), a file (its name), a group of choices.<br/>Each box of a checkbox or of a radio is also a PDF checkbox named after the technical name followed by « _1 », « _2 » etc.<br/>Tables are not written. Once the file is chosen, the settings show the fields of the template that match no component."
         },
         "fr": {
             "displayName": "<p>Fichier PDF modèle</p>",
-            "comment"    : "Renseignez le fichier PDF dynamique que vous voulez utiliser comme modèle. Vous pouvez utiliser par exemple <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a> pour rendre votre PDF dynamique. Soit à partir d''un nouveau PDF soit d''un existant.<br/>Le nom des champs du PDF doit être identique aux identifiants techniques des champs de votre formulaire.<br/>Seul les champs « saisie de donnée », « case à cocher », « date », « heure », « camera », « groupe », « code barre », « signature », et « localisation » sont supportés.<br/>Pour les cases à cocher, chaque case du PDF doit porter le nom technique suivit de : « _1 »,  « _2 » etc…"
+            "comment": "Le PDF à champs de formulaire à remplir. Vous pouvez le créer par exemple avec <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a>, à partir d''un nouveau document ou d''un document existant.<br/>Chaque champ du PDF prend la valeur du composant dont il porte l''identifiant technique : texte, date, heure, choix (bouton radio, liste ou liste déroulante du PDF, par valeur ou par libellé), photo ou signature (bouton image du PDF), fichier (son nom), groupe de choix.<br/>Chaque case d''une case à cocher ou d''un bouton radio est aussi une case à cocher du PDF nommée par l''identifiant technique suivi de « _1 », « _2 » etc.<br/>Les tableaux ne sont pas écrits. Une fois le fichier choisi, les réglages montrent les champs du modèle qui ne correspondent à aucun composant."
         },
         "es": {
             "displayName": "<p>Archivo de plantilla PDF</p>",
-            "comment"    : "Complete el archivo PDF dinámico que desea utilizar como plantilla. Puede utilizar, por ejemplo, <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a> para hacer que su PDF sea dinámico, ya sea desde un nuevo PDF o desde ''un existente uno. <br/> El nombre de los campos PDF debe ser idéntico a los identificadores técnicos de los campos en su formulario. <br/>Solo se admiten los campos \"pida de texto\", \"casillas de verificación\", \"fecha\", \"hora\", \"cámara\", \"grupo\", \"código de barras\", \"firma\" y \"ubicación\". <Br /> Para la verificación casillas, cada casilla del PDF debe tener el nombre técnico + \"_1\", + \"_2\" etc ..."
+            "comment": "El PDF con campos de formulario que se va a rellenar. Puede crearlo, por ejemplo, con <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a>, a partir de un documento nuevo o existente.<br/>Cada campo del PDF toma el valor del componente cuyo identificador técnico lleva: texto, fecha, hora, opción (botón de radio, lista o cuadro combinado del PDF, por valor o por etiqueta), foto o firma (botón de imagen del PDF), archivo (su nombre), grupo de opciones.<br/>Cada casilla de una casilla de verificación o de un botón de radio es también una casilla del PDF con el identificador técnico seguido de « _1 », « _2 », etc.<br/>Las tablas no se escriben. Una vez elegido el archivo, los ajustes muestran los campos de la plantilla que no corresponden a ningún componente."
         },
         "it": {
             "displayName": "<p>File modello PDF</p>",
-            "comment"    : "Compila il file PDF dinamico che desideri utilizzare come modello. Puoi utilizzare ad esempio <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a> per rendere dinamico il tuo PDF, da un nuovo PDF o da un ''esistente uno. <br/> Il nome dei campi PDF deve essere identico agli identificatori tecnici dei campi nel modulo. <br/>Sono supportati solo i campi \"testo di input\", \"casella di controllo\", \"data\", \"tempo\", \"macchini fotografica\", \"gruppo\", \"codice a barre\", \"firma\" e \"posizione\". <Br /> Per il controllo caselle, ogni casella del PDF deve avere il nome tecnico + \"_1\", + \"_2\" ecc ..."
+            "comment": "Il PDF con campi modulo da compilare. Puoi crearlo ad esempio con <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a>, da un documento nuovo o esistente.<br/>Ogni campo del PDF prende il valore del componente di cui porta l''identificatore tecnico: testo, data, ora, scelta (pulsante di opzione, elenco o casella combinata del PDF, per valore o etichetta), foto o firma (pulsante immagine del PDF), file (il suo nome), gruppo di scelte.<br/>Ogni casella di una casella di controllo o di un pulsante di opzione è anche una casella del PDF con l''identificatore tecnico seguito da « _1 », « _2 » ecc.<br/>Le tabelle non vengono scritte. Una volta scelto il file, le impostazioni mostrano i campi del modello che non corrispondono ad alcun componente."
+        },
+        "zh": {
+            "displayName": "<p>PDF 模板文件</p>",
+            "comment": "要填写的带表单字段的 PDF。例如可以使用 <a href=''https://www.libreoffice.org/'' target=''_blank''>LibreOffice Writer</a> 从新文档或现有文档制作。<br/>PDF 的每个字段取与其同名（技术名称）的组件的值：文本、日期、时间、选项（PDF 的单选按钮、列表或组合框，按值或标签）、照片或签名（PDF 的图像按钮）、文件（其名称）、选项组。<br/>复选框或单选按钮的每个选项也对应一个 PDF 复选框，名称为技术名称加「_1」「_2」等。<br/>表格不会写入。选择文件后，设置会显示模板中没有对应组件的字段。"
         }
     }'
   description: file
   value: 
+↓forms_pdf_display_values [variables.RequestableVariable-1797300000011]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "<p>Write values as displayed</p>",
+            "comment": "<div>Dates and times as the component shows them, choices of a list by their label. Unchecked: as before, dates as YYYY-MM-DD and the value stored for a list.</div>"
+        },
+        "fr": {
+            "displayName": "<p>Écrire les valeurs telles qu''affichées</p>",
+            "comment": "<div>Dates et heures comme le composant les affiche, choix d''une liste par leur libellé. Décoché : comme avant, dates au format AAAA-MM-JJ et valeur enregistrée pour une liste.</div>"
+        },
+        "es": {
+            "displayName": "<p>Escribir los valores tal como se muestran</p>",
+            "comment": "<div>Fechas y horas tal como las muestra el componente, opciones de una lista por su etiqueta. Desmarcado: como antes, fechas en formato AAAA-MM-DD y valor guardado para una lista.</div>"
+        },
+        "it": {
+            "displayName": "<p>Scrivere i valori come visualizzati</p>",
+            "comment": "<div>Date e ore come le mostra il componente, scelte di un elenco con la loro etichetta. Non selezionato: come prima, date nel formato AAAA-MM-GG e valore salvato per un elenco.</div>"
+        },
+        "zh": {
+            "displayName": "<p>按显示方式写入值</p>",
+            "comment": "<div>日期和时间按组件的显示方式写入，列表选项写入其标签。未勾选：与之前相同，日期为 YYYY-MM-DD，列表写入保存的值。</div>"
+        }
+    }'
+  description: boolean=false
+  value: 
+↓forms_pdf_flatten [variables.RequestableVariable-1797300000012]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "<p>Flatten the PDF</p>",
+            "comment": "<div>The values become part of the page: the PDF made has no field left to change.</div>"
+        },
+        "fr": {
+            "displayName": "<p>Aplatir le PDF</p>",
+            "comment": "<div>Les valeurs font partie de la page : le PDF produit n''a plus de champ modifiable.</div>"
+        },
+        "es": {
+            "displayName": "<p>Aplanar el PDF</p>",
+            "comment": "<div>Los valores pasan a formar parte de la página: el PDF generado ya no tiene campos modificables.</div>"
+        },
+        "it": {
+            "displayName": "<p>Appiattire il PDF</p>",
+            "comment": "<div>I valori diventano parte della pagina: il PDF prodotto non ha più campi modificabili.</div>"
+        },
+        "zh": {
+            "displayName": "<p>扁平化 PDF</p>",
+            "comment": "<div>值成为页面的一部分：生成的 PDF 不再有可修改的字段。</div>"
+        }
+    }'
+  description: boolean=false
+  value: 
+↓forms_pdf_stop_on_error [variables.RequestableVariable-1797300000013]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "<p>Stop the flow on error</p>",
+            "comment": "<div>When the template is missing or has no form, a value cannot be written or a field of the template matches no component, the flow stops and the respondent reads why. Unchecked: the error is written in the server log and the flow goes on.</div>"
+        },
+        "fr": {
+            "displayName": "<p>Arrêter le flux en cas d''erreur</p>",
+            "comment": "<div>Si le modèle est introuvable ou n''a pas de formulaire, si une valeur ne peut pas être écrite ou si un champ du modèle ne correspond à aucun composant, le flux s''arrête et le répondant en lit la raison. Décoché : l''erreur est écrite dans le journal du serveur et le flux continue.</div>"
+        },
+        "es": {
+            "displayName": "<p>Detener el flujo en caso de error</p>",
+            "comment": "<div>Si falta la plantilla o no tiene formulario, si un valor no se puede escribir o si un campo de la plantilla no corresponde a ningún componente, el flujo se detiene y el encuestado lee el motivo. Desmarcado: el error se escribe en el registro del servidor y el flujo continúa.</div>"
+        },
+        "it": {
+            "displayName": "<p>Arrestare il flusso in caso di errore</p>",
+            "comment": "<div>Se il modello manca o non ha un modulo, se un valore non può essere scritto o se un campo del modello non corrisponde ad alcun componente, il flusso si arresta e chi risponde ne legge il motivo. Non selezionato: l''errore viene scritto nel registro del server e il flusso continua.</div>"
+        },
+        "zh": {
+            "displayName": "<p>出错时停止流程</p>",
+            "comment": "<div>当模板缺失或没有表单、某个值无法写入或模板字段没有对应组件时，流程停止，填写者会看到原因。未勾选：错误写入服务器日志，流程继续。</div>"
+        }
+    }'
+  description: boolean=false
+  value: 
+↓forms_pdf_file_name [variables.RequestableVariable-1797300000014]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "<p>Name of the document</p>",
+            "comment": "<div>The name of the PDF attached to the response and to the e-mails. Empty: the name of the template file.</div>"
+        },
+        "fr": {
+            "displayName": "<p>Nom du document</p>",
+            "comment": "<div>Le nom du PDF joint à la réponse et aux e-mails. Vide : le nom du fichier modèle.</div>"
+        },
+        "es": {
+            "displayName": "<p>Nombre del documento</p>",
+            "comment": "<div>El nombre del PDF adjunto a la respuesta y a los correos electrónicos. Vacío: el nombre del archivo de plantilla.</div>"
+        },
+        "it": {
+            "displayName": "<p>Nome del documento</p>",
+            "comment": "<div>Il nome del PDF allegato alla risposta e alle e-mail. Vuoto: il nome del file modello.</div>"
+        },
+        "zh": {
+            "displayName": "<p>文档名称</p>",
+            "comment": "<div>附加到回复和电子邮件的 PDF 的名称。留空：使用模板文件名。</div>"
+        }
+    }'
+  value: 
+↓c8oforms_language [variables.RequestableVariable-1797300000015]: 
+  comment: The language of the respondent (C8Oforms gives it): the dates of a text and the message of a stop.
+↓pdf_fonts [variables.RequestableVariable-1797300000016]: 
+  comment: Font files (.ttf, .ttc) used for the characters the font of a template has not, separated by ; (the symbol lib.actions.c8oforms.pdf.fonts). Liberation Sans and the fonts of the server are used otherwise. Not a forms_ variable, never set by a step of a form.
+  value: ${lib.actions.c8oforms.pdf.fonts=}

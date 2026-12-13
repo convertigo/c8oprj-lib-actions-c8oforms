@@ -1,0 +1,50 @@
+accessibility: Private
+comment: |
+  'The fields of a PDF template (name, type, options) and the components of an application each one takes its value from. Not a forms_ sequence: never an action of a form. Private: C8Oforms calls it for an editor of the application (APIV2_PdfTemplateFields).'
+↓listFields [steps.SimpleStep-1797300000101]: 
+  expression: |
+    '// The fields of a PDF template (name, type, options) and, when the components of an application are given, the one
+    // each field takes its value from and the components no field uses (js/fill_pdf.js match). Private: C8Oforms calls it
+    // for an editor of the application (APIV2_PdfTemplateFields) with a copy of the template it made in its project folder.
+    include("js/fill_pdf.js");
+    include("js/fill_pdf_pdfbox.js");
+    var result = {};
+    try {
+    	var file = new java.io.File(path == null ? "" : "" + path);
+    	// only a file inside the projects of the engine (the copies C8Oforms makes): never another file of the server
+    	var projects = new java.io.File(com.twinsoft.convertigo.engine.Engine.PROJECTS_PATH).getCanonicalPath() + java.io.File.separator;
+    	if (("" + path) == "" || ("" + file.getCanonicalPath()).indexOf("" + projects) != 0) {
+    		result = { error: "template_missing" };
+    	}
+    	else {
+    		result = c8oFillPdfBox.list(file.getAbsolutePath());
+    		if (!result.error && components != null && ("" + components) != "") {
+    			var checked = c8oFillPdf.match(result.fields, JSON.parse("" + components));
+    			for (var i = 0; i < result.fields.length; i++) {
+    				result.fields[i].component = checked.fields[i].component;
+    			}
+    			result.unused = checked.unused;
+    		}
+    	}
+    }
+    catch (e) {
+    	log.warn("[pdf_template_fields] the template cannot be read: " + c8oFillPdfBox.javaMessage(e));
+    	result = { error: "template_unreadable" };
+    }'
+↓output [steps.JsonToXmlStep-1797300000102]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: result
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: result
+↓path [variables.RequestableVariable-1797300000103]: 
+  comment: Path of a copy of the template inside the projects of the engine.
+↓components [variables.RequestableVariable-1797300000104]: 
+  comment: The components of the application, a JSON list of { name, type, label } (optional).
