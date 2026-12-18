@@ -157,19 +157,37 @@
 															<tr>
 																<td
 																	style="font-family: sans-serif; font-size: 14px; vertical-align: top;">
-																	<div style="display:flex; align-items: center;">
-																		<!-- shows a logo if emailLogo is defined in sequence scope -->
-																		<xsl:if test="string-length(//emailLogo/text()) > 0">
-																			<img
-																				style="display: block; width:50px; height:50px;"
-																				src="{//emailLogo}" />
-																		</xsl:if>
-																		<div style="margin: 0 auto; flex-grow: 1; text-align: center;">
-																			<h1><xsl:value-of select="//formName"/></h1>
-																		</div>
-																		<!-- displays form's title if formName is defined in sequence scope -->	
-																		
-																	</div>
+																	<xsl:choose>
+																		<!--
+																			the logo of the « Email header logo » setting (emailLogo) left of the name of the application
+																			(formName), in a table and with an height attribute: Outlook ignores display:flex and the size
+																			of an image given in CSS. 40 px high, the width follows the height.
+																		-->
+																		<xsl:when test="string-length(normalize-space(//emailLogo)) > 0">
+																			<table border="0" cellspacing="0" cellpadding="0" role="presentation"
+																				style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;">
+																				<tbody>
+																					<tr>
+																						<td style="vertical-align: middle; padding: 0 10px 0 0;">
+																							<img src="{normalize-space(//emailLogo)}" height="40" alt=""
+																								style="display: block; height: 40px; width: auto; border: 0; outline: none; text-decoration: none;" />
+																						</td>
+																						<td style="vertical-align: middle; text-align: center; width: 100%;">
+																							<h1><xsl:value-of select="//formName"/></h1>
+																						</td>
+																					</tr>
+																				</tbody>
+																			</table>
+																		</xsl:when>
+																		<!-- without a logo, the name of the application (formName) centered -->
+																		<xsl:otherwise>
+																			<div style="display:flex; align-items: center;">
+																				<div style="margin: 0 auto; flex-grow: 1; text-align: center;">
+																					<h1><xsl:value-of select="//formName"/></h1>
+																				</div>
+																			</div>
+																		</xsl:otherwise>
+																	</xsl:choose>
 																	<!-- displays form's email body define by user in the form -->			
 																	<xsl:value-of disable-output-escaping="yes" select="//emailBodyPrefix"/>
 																	<!-- displays the form's response resume automatically generated -->	
