@@ -162,8 +162,9 @@ test('the sequence: mail_logo_file is not a forms_ variable, read before anythin
   const step = yaml.slice(at('↓CheckMailLogo ['), at('↓CheckMailFiles ['));
   assert.match(step, /include\("js\/mail_logo\.js"\);/);
   assert.match(step, /c8oMailLogo\.read\(typeof mail_logo_file == "undefined" \? null : mail_logo_file, typeof mail_files_dir == "undefined" \? null : mail_files_dir, log\)/);
-  // the URL of forms_mail_logo is only written into the template: nothing reads it as a file or opens it
-  const urlUses = yaml.split('\n').filter((line) => /forms_mail_logo/.test(line) && !/^\s*(comment:|\/\/)/.test(line) &&
+  // the URL of forms_mail_logo is only written into the template: nothing reads it as a file or opens it (its layout
+  // settings, forms_mail_logo_show..., are other variables)
+  const urlUses = yaml.split('\n').filter((line) => /forms_mail_logo(?!_)/.test(line) && !/^\s*(comment:|\/\/)/.test(line) &&
     !/forms_mail_logo \[variables|↑value: \.\/forms_mail_logo\/text\(\)/.test(line));
   assert.deepEqual(urlUses, []);
   assert.doesNotMatch(code, /openStream|openConnection|URL\(|HttpClient|getFilepathFromProperty/);

@@ -715,7 +715,27 @@ responseTimeout: 600
     // its bytes) and deletes the file. Any other file gives no logo, with a warning in the log: the e-mail is still sent.
     // Empty, the default: mailLogo is null and the e-mail is built as before.
     include("js/mail_logo.js");
-    var mailLogo = c8oMailLogo.read(typeof mail_logo_file == "undefined" ? null : mail_logo_file, typeof mail_files_dir == "undefined" ? null : mail_files_dir, log);'
+    var mailLogo = c8oMailLogo.read(typeof mail_logo_file == "undefined" ? null : mail_logo_file, typeof mail_files_dir == "undefined" ? null : mail_files_dir, log);
+    // convertigo/C8oForms#2206 #2215 #2241 #2242 #2243 the layout settings of the step (logo, title, subtitle, footer), checked
+    // by js/mail_layout.js: the nodes of the ones given, the footer cleaned; none given, the e-mail is the one of before.
+    // A logo the step hides is not embedded either.
+    include("js/mail_layout.js");
+    var mailLayoutNodes = c8oMailLayout.nodes({
+    	forms_mail_logo_show: typeof forms_mail_logo_show == "undefined" ? null : forms_mail_logo_show,
+    	forms_mail_logo_width: typeof forms_mail_logo_width == "undefined" ? null : forms_mail_logo_width,
+    	forms_mail_logo_height: typeof forms_mail_logo_height == "undefined" ? null : forms_mail_logo_height,
+    	forms_mail_logo_align: typeof forms_mail_logo_align == "undefined" ? null : forms_mail_logo_align,
+    	forms_mail_logo_alt: typeof forms_mail_logo_alt == "undefined" ? null : forms_mail_logo_alt,
+    	forms_mail_title_show: typeof forms_mail_title_show == "undefined" ? null : forms_mail_title_show,
+    	forms_mail_title: typeof forms_mail_title == "undefined" ? null : forms_mail_title,
+    	forms_mail_title_align: typeof forms_mail_title_align == "undefined" ? null : forms_mail_title_align,
+    	forms_mail_footer_show: typeof forms_mail_footer_show == "undefined" ? null : forms_mail_footer_show,
+    	forms_mail_footer: typeof forms_mail_footer == "undefined" ? null : forms_mail_footer,
+    	forms_mail_footer_align: typeof forms_mail_footer_align == "undefined" ? null : forms_mail_footer_align
+    }, log);
+    if (mailLogo != null && c8oMailLayout.logoHidden(typeof forms_mail_logo_show == "undefined" ? null : forms_mail_logo_show)) {
+    	mailLogo = null;
+    }'
 ↓CheckMailFiles [steps.SimpleStep-1910710000001]: 
   comment: The files handed over in mail_files (empty by default), checked before anything is written or sent.
   expression: |
@@ -1125,6 +1145,10 @@ responseTimeout: 600
     		log.warn("[forms_notify_response_simple_by_mail_simple] the logo cannot be embedded, the e-mail is sent without it: " + e);
     	}
     }
+    // convertigo/C8oForms#2206 #2215 #2241 #2242 #2243 the layout settings given (CheckMailLogo), for the template only
+    if (fileXSL != null && typeof mailLayoutNodes != "undefined") {
+    	c8oMailLayout.write(context.outputDocument, mailLayoutNodes);
+    }
     var transformer = fileXSL != null ? com.twinsoft.convertigo.engine.util.XMLUtils.getNewTransformer(new javax.xml.transform.stream.StreamSource(fileXSL)) : com.twinsoft.convertigo.engine.util.XMLUtils.getNewTransformer();
     transformer.setOutputProperty(javax.xml.transform.OutputKeys.INDENT, "yes");
     transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
@@ -1487,6 +1511,237 @@ responseTimeout: 600
     }'
   description: url_or_image
   value: https://bitbucket-assetroot.s3.amazonaws.com/c/photos/2020/Feb/24/1281954440-0-c8oforms-logo_avatar.png
+↓forms_mail_logo_show [variables.RequestableVariable-1910710000011]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Show the logo",
+            "comment": "<div>Shows or hides the logo of the header (true or false). Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Afficher le logo",
+            "comment": "<div>Affiche ou masque le logo de l''en-tête (true ou false). Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Mostrar el logo",
+            "comment": "<div>Muestra u oculta el logo del encabezado (true o false). Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Mostra il logo",
+            "comment": "<div>Mostra o nasconde il logo dell''intestazione (true o false). Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "显示徽标",
+            "comment": "<div>显示或隐藏页眉徽标（true 或 false）。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_display
+  value: 
+↓forms_mail_logo_width [variables.RequestableVariable-1910710000012]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Logo width",
+            "comment": "<div>Width of the logo in pixels, from 1 to 600. Given alone, the height follows the proportions of the image. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Largeur du logo",
+            "comment": "<div>Largeur du logo en pixels, de 1 à 600. Donnée seule, la hauteur suit les proportions de l''image. Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Ancho del logo",
+            "comment": "<div>Ancho del logo en píxeles, de 1 a 600. Si se indica solo, la altura sigue las proporciones de la imagen. Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Larghezza del logo",
+            "comment": "<div>Larghezza del logo in pixel, da 1 a 600. Se indicata da sola, l''altezza segue le proporzioni dell''immagine. Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "徽标宽度",
+            "comment": "<div>徽标宽度（像素），1 到 600。只填宽度时，高度按图片比例自动调整。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_size
+  value: 
+↓forms_mail_logo_height [variables.RequestableVariable-1910710000013]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Logo height",
+            "comment": "<div>Height of the logo in pixels, from 1 to 600. Given alone, the width follows the proportions of the image. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Hauteur du logo",
+            "comment": "<div>Hauteur du logo en pixels, de 1 à 600. Donnée seule, la largeur suit les proportions de l''image. Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Altura del logo",
+            "comment": "<div>Altura del logo en píxeles, de 1 a 600. Si se indica sola, el ancho sigue las proporciones de la imagen. Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Altezza del logo",
+            "comment": "<div>Altezza del logo in pixel, da 1 a 600. Se indicata da sola, la larghezza segue le proporzioni dell''immagine. Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "徽标高度",
+            "comment": "<div>徽标高度（像素），1 到 600。只填高度时，宽度按图片比例自动调整。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_size
+  value: 
+↓forms_mail_logo_align [variables.RequestableVariable-1910710000014]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Logo alignment",
+            "comment": "<div>Position of the logo: left, center or right. Aligned, the logo is on its own line above the title. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Alignement du logo",
+            "comment": "<div>Position du logo : left (gauche), center (centre) ou right (droite). Aligné, le logo est sur sa propre ligne, au-dessus du titre. Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Alineación del logo",
+            "comment": "<div>Posición del logo: left (izquierda), center (centro) o right (derecha). Alineado, el logo queda en su propia línea, encima del título. Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Allineamento del logo",
+            "comment": "<div>Posizione del logo: left (sinistra), center (centro) o right (destra). Allineato, il logo è su una riga propria, sopra il titolo. Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "徽标对齐",
+            "comment": "<div>徽标位置：left（左）、center（居中）或 right（右）。设置对齐后，徽标单独占一行，位于标题上方。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_align
+  value: 
+↓forms_mail_logo_alt [variables.RequestableVariable-1910710000015]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Logo alternative text",
+            "comment": "<div>The text shown instead of the logo when the image is not displayed, and read by screen readers. Plain text, dynamic data allowed. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Texte alternatif du logo",
+            "comment": "<div>Le texte affiché à la place du logo quand l''image ne s''affiche pas, et lu par les lecteurs d''écran. Texte simple, données dynamiques possibles. Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Texto alternativo del logo",
+            "comment": "<div>El texto que se muestra en lugar del logo cuando la imagen no se ve, y que leen los lectores de pantalla. Texto simple, datos dinámicos permitidos. Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Testo alternativo del logo",
+            "comment": "<div>Il testo mostrato al posto del logo quando l''immagine non viene visualizzata, e letto dagli screen reader. Testo semplice, dati dinamici ammessi. Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "徽标替代文本",
+            "comment": "<div>图片无法显示时代替徽标显示的文字，屏幕阅读器也会朗读。纯文本，可使用动态数据。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  value: 
+↓forms_mail_title [variables.RequestableVariable-1910710000016]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Title",
+            "comment": "<div>The title at the top of the email, its display, its alignment and the subtitle under it. Plain text, dynamic data allowed. Empty: the name of the application.</div>"
+        },
+        "fr": {
+            "displayName": "Titre",
+            "comment": "<div>Le titre en haut de l''e-mail, son affichage, son alignement et le sous-titre placé dessous. Texte simple, données dynamiques possibles. Vide : le nom de l''application.</div>"
+        },
+        "es": {
+            "displayName": "Título",
+            "comment": "<div>El título en la parte superior del correo, su visualización, su alineación y el subtítulo debajo. Texto simple, datos dinámicos permitidos. Vacío: el nombre de la aplicación.</div>"
+        },
+        "it": {
+            "displayName": "Titolo",
+            "comment": "<div>Il titolo in cima all''e-mail, la sua visualizzazione, il suo allineamento e il sottotitolo sotto. Testo semplice, dati dinamici ammessi. Vuoto: il nome dell''applicazione.</div>"
+        },
+        "zh": {
+            "displayName": "标题",
+            "comment": "<div>邮件顶部的标题、是否显示、对齐方式以及其下方的副标题。纯文本，可使用动态数据。留空：使用应用名称。</div>"
+        }
+    }'
+  value: 
+↓forms_mail_title_show [variables.RequestableVariable-1910710000017]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Show the title",
+            "comment": "<div>Shows or hides the title, the name of the application by default (true or false). Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Afficher le titre",
+            "comment": "<div>Affiche ou masque le titre, le nom de l''application par défaut (true ou false). Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Mostrar el título",
+            "comment": "<div>Muestra u oculta el título, el nombre de la aplicación por defecto (true o false). Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Mostra il titolo",
+            "comment": "<div>Mostra o nasconde il titolo, il nome dell''applicazione per impostazione predefinita (true o false). Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "显示标题",
+            "comment": "<div>显示或隐藏标题（默认为应用名称）（true 或 false）。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_display
+  value: 
+↓forms_mail_title_align [variables.RequestableVariable-1910710000018]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Title alignment",
+            "comment": "<div>Position of the title and of the subtitle: left, center or right. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Alignement du titre",
+            "comment": "<div>Position du titre et du sous-titre : left (gauche), center (centre) ou right (droite). Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Alineación del título",
+            "comment": "<div>Posición del título y del subtítulo: left (izquierda), center (centro) o right (derecha). Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Allineamento del titolo",
+            "comment": "<div>Posizione del titolo e del sottotitolo: left (sinistra), center (centro) o right (destra). Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "标题对齐",
+            "comment": "<div>标题和副标题的位置：left（左）、center（居中）或 right（右）。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_align
+  value: 
+↓forms_mail_body_title [variables.RequestableVariable-1910710000019]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Subtitle",
+            "comment": "<div>A line under the title. Plain text, dynamic data allowed. Empty: no subtitle.</div>"
+        },
+        "fr": {
+            "displayName": "Sous-titre",
+            "comment": "<div>Une ligne sous le titre. Texte simple, données dynamiques possibles. Vide : pas de sous-titre.</div>"
+        },
+        "es": {
+            "displayName": "Subtítulo",
+            "comment": "<div>Una línea bajo el título. Texto simple, datos dinámicos permitidos. Vacío: sin subtítulo.</div>"
+        },
+        "it": {
+            "displayName": "Sottotitolo",
+            "comment": "<div>Una riga sotto il titolo. Testo semplice, dati dinamici ammessi. Vuoto: nessun sottotitolo.</div>"
+        },
+        "zh": {
+            "displayName": "副标题",
+            "comment": "<div>标题下方的一行文字。纯文本，可使用动态数据。留空：不显示副标题。</div>"
+        }
+    }'
+  value: 
 ↓forms_mail_summary [variables.RequestableVariable-1634583960132]: 
   comment: |
     '{
@@ -1534,6 +1789,84 @@ responseTimeout: 600
         }
     }'
   description: attachments
+  value: 
+↓forms_mail_footer [variables.RequestableVariable-1910710000020]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Footer",
+            "comment": "<div>The text at the bottom of the email, instead of the footer of the email template, its display and its alignment. Rich text, dynamic data allowed. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Pied de page",
+            "comment": "<div>Le texte en bas de l''e-mail, à la place du pied de page du modèle de l''e-mail, son affichage et son alignement. Texte mis en forme, données dynamiques possibles. Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Pie de página",
+            "comment": "<div>El texto en la parte inferior del correo, en lugar del pie de página de la plantilla, su visualización y su alineación. Texto con formato, datos dinámicos permitidos. Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Piè di pagina",
+            "comment": "<div>Il testo in fondo all''e-mail, al posto del piè di pagina del modello, la sua visualizzazione e il suo allineamento. Testo formattato, dati dinamici ammessi. Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "页脚",
+            "comment": "<div>邮件底部的文字（替代邮件模板的页脚）、是否显示及其对齐方式。富文本，可使用动态数据。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: html
+  value: 
+↓forms_mail_footer_show [variables.RequestableVariable-1910710000021]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Show the footer",
+            "comment": "<div>Shows or hides the footer (true or false). Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Afficher le pied de page",
+            "comment": "<div>Affiche ou masque le pied de page (true ou false). Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Mostrar el pie de página",
+            "comment": "<div>Muestra u oculta el pie de página (true o false). Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Mostra il piè di pagina",
+            "comment": "<div>Mostra o nasconde il piè di pagina (true o false). Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "显示页脚",
+            "comment": "<div>显示或隐藏页脚（true 或 false）。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_display
+  value: 
+↓forms_mail_footer_align [variables.RequestableVariable-1910710000022]: 
+  comment: |
+    '{
+        "en": {
+            "displayName": "Footer alignment",
+            "comment": "<div>Position of the footer: left, center or right. Empty: as the email template chooses.</div>"
+        },
+        "fr": {
+            "displayName": "Alignement du pied de page",
+            "comment": "<div>Position du pied de page : left (gauche), center (centre) ou right (droite). Vide : selon le modèle de l''e-mail.</div>"
+        },
+        "es": {
+            "displayName": "Alineación del pie de página",
+            "comment": "<div>Posición del pie de página: left (izquierda), center (centro) o right (derecha). Vacío: según la plantilla del correo.</div>"
+        },
+        "it": {
+            "displayName": "Allineamento del piè di pagina",
+            "comment": "<div>Posizione del piè di pagina: left (sinistra), center (centro) o right (destra). Vuoto: secondo il modello dell''e-mail.</div>"
+        },
+        "zh": {
+            "displayName": "页脚对齐",
+            "comment": "<div>页脚位置：left（左）、center（居中）或 right（右）。 留空：由邮件模板决定。</div>"
+        }
+    }'
+  description: mail_align
   value: 
 ↓mail_files [variables.RequestableVariable-1910710000005]: 
   comment: Files handed over by the caller (a JSON list of {path, name}), attached besides the files of the response and deleted once the e-mail is sent. Empty by default. Only files inside a folder <java.io.tmpdir>/c8o-mail-files-<digits> are accepted. Not a forms_ variable, never set by a step of a form.
