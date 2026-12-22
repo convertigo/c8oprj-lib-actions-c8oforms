@@ -39,11 +39,11 @@ const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 let count = 0;
 // The HTML of the e-mail for a document as forms_notify_response_simple_by_mail_simple builds it (a node left out when
 // its value is undefined).
-const render = (nodes) => {
+const render = (nodes, xsl = template) => {
   const body = Object.entries(nodes).filter(([, v]) => v !== undefined).map(([k, v]) => `<${k}>${xml(v)}</${k}>`).join('');
   const file = path.join(tmp, `doc${++count}.xml`);
   fs.writeFileSync(file, `<?xml version="1.0" encoding="UTF-8"?><document>${body}</document>`);
-  const args = classpath ? ['-cp', classpath, transformer, template, file] : [transformer, template, file];
+  const args = classpath ? ['-cp', classpath, transformer, xsl, file] : [transformer, xsl, file];
   return execFileSync(java, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 };
 const flat = (html) => html.replace(/>\s+</g, '><').replace(/\s+/g, ' ');
@@ -96,4 +96,15 @@ test('the body and the summary of the response are written as HTML, with or with
     assert.match(html, /<p>New response in your application:<\/p>/);
     assert.match(html, /<table><tr><td>Name<\/td><td>Ada<\/td><\/tr><\/table>/);
   }
+});
+
+// convertigo/C8oForms#2240: a logo given as a file is embedded; <emailLogo> then holds its address cid:<Content-ID>, which
+// the standard template (and the older responseMail.xsl, as a template of a customer that reads <emailLogo>) writes as is
+test('a logo file embedded: the image of the header names it by cid:, in both templates', { skip }, () => {
+  const cid = 'cid:c8o-mail-logo-0b5f6a52-3c1e-4b1a-9d1e-2f6e8a7c4d10@c8oforms';
+  const img = headerImg(render({ ...base, emailLogo: cid }));
+  assert.match(img, new RegExp(`src="${cid.replace(/[.]/g, '\\.')}"`));
+  assert.match(img, /\sheight="40"/, 'the size attributes of #2204 stay');
+  const older = render({ ...base, emailLogo: cid, emailBodyTitle: 'Title' }, path.join(root, 'emails/responseMail.xsl'));
+  assert.ok(imgs(older).some((tag) => tag.includes(`src="${cid}"`)), 'responseMail.xsl');
 });
