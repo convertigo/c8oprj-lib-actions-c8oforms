@@ -80,11 +80,14 @@ test('a logo file, no attachment: multipart/related { HTML, the image inline wit
   assert.equal(image.encoding, 'base64');
   assert.equal(image.base64, fs.readFileSync(PHOTO).toString('base64'), 'the bytes of the file, unchanged');
   assert.doesNotMatch(raw, /multipart\/mixed/i);
+  // RFC 2387: the type of its root (the HTML), and its boundary
+  assert.match(raw, /^Content-Type: multipart\/related;\s+type="text\/html";\s+boundary="[^"]+"/im);
 });
 
 test('a logo file and attachments: multipart/mixed { multipart/related { HTML, image }, attachments }', { skip }, () => {
-  const { tree } = build({ logo: LOGO, attachments: ATTACHMENTS });
+  const { tree, raw } = build({ logo: LOGO, attachments: ATTACHMENTS });
   assert.deepEqual(types(tree), { 'multipart/mixed': [{ 'multipart/related': ['text/html', 'image/png'] }, 'application/octet-stream', 'image/png'] });
+  assert.match(raw, /^Content-Type: multipart\/related;\s+type="text\/html";\s+boundary="[^"]+"/im, 'the related part inside mixed too');
   const attachments = tree.parts.slice(1);
   assert.deepEqual(attachments.map((p) => p.fileName), ['Report.pdf', 'Signature.png'], 'the attachments, as before');
   assert.ok(attachments.every((p) => p.contentId == null && p.disposition === 'attachment'), 'attachments keep their disposition');

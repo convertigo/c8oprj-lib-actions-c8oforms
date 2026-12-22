@@ -203,7 +203,8 @@ var c8oMailLogo = (function () {
 	// The content of the message: multipart/related { the HTML, the image }, inside multipart/mixed before the attachments
 	// (bodyParts, a java.util.List of MimeBodyPart) when there are some.
 	var content = function (html, contentType, image, bodyParts) {
-		var related = new javax.mail.internet.MimeMultipart("related");
+		// its root is the HTML: type="text/html" (RFC 2387), with the boundary JavaMail adds
+		var related = new javax.mail.internet.MimeMultipart("related; type=\"text/html\"");
 		var htmlPart = new javax.mail.internet.MimeBodyPart();
 		htmlPart.setContent(html, contentType);
 		related.addBodyPart(htmlPart);
