@@ -106,6 +106,36 @@ test('values of any type keep their 1.0.68 text; arrays from the XML of the engi
   assert.equal(entries.cb.text, 'a');
 });
 
+test('every choice of a list is written, by its label, whatever its options read last hold', () => {
+  const option = (value, displayValue, selected, more) => ({ value, displayValue, selected, ...more });
+  const list = (value, ...children) => ({ city: { type: 'select', name: 'city', value, children } });
+  const made = (resp, options) => {
+    const { entries } = pdf.flatten(resp, { display: true, ...options });
+    return { text: entries.city.text, choices: plain(entries.city.choices).map(({ value }) => value), checks: Object.keys(entries).filter((key) => /^city_\d+$/.test(key)).map((key) => entries[key].text) };
+  };
+  const paris = option('75', 'Paris', true);
+  const lyon = option('69', 'Lyon', true);
+  assert.deepEqual(made(list(['75', '69'], lyon, paris)), { text: 'Lyon, Paris', choices: ['69', '75'], checks: ['On', 'On'] }, 'chosen without a search');
+  // the options hold the last search only: the first choice is not among them, or not selected any more
+  assert.deepEqual(made(list(['75', '69'], lyon)), { text: 'Lyon, 75', choices: ['69', '75'], checks: ['On'] });
+  assert.deepEqual(made(list(['75', '69'], option('75', 'Paris', false), lyon)), { text: 'Lyon, Paris', choices: ['69', '75'], checks: ['On', 'On'] });
+  assert.deepEqual(made(list('75', option('69', 'Lyon', false))), { text: '75', choices: ['75'], checks: ['Off'] });
+  // an option selected that the value does not hold is no choice
+  assert.deepEqual(made(list('75', option('75', 'Paris', false), lyon)), { text: 'Paris', choices: ['75'], checks: ['On', 'Off'] });
+  // the label of an option of the form; never the options a list fed by a source kept there
+  const form = (config) => ({ formulaire: [{ type: 'select', name: 'city', config, children: [option('75', 'Paris', false)] }] });
+  assert.equal(made(list(['75', '69'], lyon), { form: form({}) }).text, 'Lyon, Paris');
+  assert.equal(made(list(['75', '69'], lyon), { form: form({ sourceEnabled: true }) }).text, 'Lyon, 75');
+  // an answer without value: its selected options; several choices kept as one text; the text typed in "Other"
+  assert.equal(made(list(undefined, lyon, option('75', 'Paris', false))).text, 'Lyon');
+  assert.equal(made(list('69, 75', lyon, paris)).text, 'Lyon, Paris');
+  assert.equal(made(list(['69', '__c8o__unique_other'], option('typed', '', true, { other: true }), lyon)).text, 'Lyon, typed');
+  assert.deepEqual(made(list('', option('69', 'Lyon', false))), { text: '', choices: [], checks: ['Off'] });
+  assert.deepEqual(made(list([5, 0], option(0, 'None', true))).text, 'None, 5');
+  // without "as displayed", the value of the answer as it is, as before
+  assert.equal(pdf.flatten(list(['75', '69'], lyon), {}).entries.city.text, '["75","69"]');
+});
+
 const field = (type, more) => Object.assign({ name: 'f', type, onValues: [], options: [], multi: false, editable: false }, more);
 
 test('plan: text, checkbox (On/True/Yes as before), radio, list and combo by value or label', () => {

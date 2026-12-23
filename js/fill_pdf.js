@@ -187,7 +187,8 @@ var c8oFillPdf = (function () {
 	};
 
 	// ---------------------------------------------------------------------------------------------- the form
-	// The components of a stored form by technical name: { type, config } (the display format of a date...).
+	// The components of a stored form by technical name: { type, config, children } (the display format of a date, the options
+	// of a list...).
 	var components = function (form) {
 		var found = Object.create(null);
 		var walk = function (node, depth) {
@@ -201,7 +202,7 @@ var c8oFillPdf = (function () {
 				return;
 			}
 			if (typeof node.name == "string" && node.name != "" && typeof node.type == "string" && !hasOwn(found, node.name)) {
-				found[node.name] = { type: node.type, config: isObject(node.config) ? node.config : {}, label: stripHtml(isObject(node.config) ? node.config.html : "") };
+				found[node.name] = { type: node.type, config: isObject(node.config) ? node.config : {}, children: node.children, label: stripHtml(isObject(node.config) ? node.config.html : "") };
 			}
 			for (var key in node) {
 				if (hasOwn(node, key) && key != "_attachments" && key != "actions" && key != "flows" && node[key] != null && typeof node[key] == "object") {
@@ -277,18 +278,66 @@ var c8oFillPdf = (function () {
 			var component = byName[item.name];
 			return component != null ? component.config : {};
 		};
-		var checks = function (name, children) {
+		var isSelected = function (child) {
+			return isObject(child) && (child.selected === true || child.selected === "true");
+		};
+		// choices: the choices of a list (listChoices), an option among them is made even when it is not marked as selected
+		var checks = function (name, children, choices) {
 			listOf(children).forEach(function (child, index) {
-				var checked = isObject(child) && (child.selected === true || child.selected === "true");
+				var checked = choices == null ? isSelected(child) : isObject(child) && choices.some(function (choice) { return choice.value === legacyText(child.value); });
 				put(name + "_" + (index + 1), { kind: "check", checked: checked, text: checked ? "On" : "Off" });
 			});
 		};
+		var choiceOf = function (child) {
+			return { value: legacyText(child.value), label: choiceLabel(child) };
+		};
 		var chosen = function (children) {
-			return listOf(children).filter(function (child) {
-				return isObject(child) && (child.selected === true || child.selected === "true");
-			}).map(function (child) {
-				return { value: typeof child.value == "object" ? legacyText(child.value) : text(child.value), label: choiceLabel(child) };
+			return listOf(children).filter(isSelected).map(choiceOf);
+		};
+		// The choices of a list (Select). The answer holds them all in "value" (a text, or a list of texts for several choices),
+		// when "children" holds the options of the last reading of the list only: a choice made before a search is not among
+		// them, or not selected any more. The selected options come first, in their order ("Other" last), then the choices they
+		// do not hold, with the label of their option when the answer or the form still has it. An option selected but not in
+		// "value" is no choice; the ones of an answer without value are its choices.
+		// KEEP as listChoices of js/response_sheet.js in C8Oforms.
+		var listChoices = function (item) {
+			var options = listOf(item.children).filter(isObject);
+			var selected = options.filter(function (child) { return isSelected(child) && child.other !== true; })
+				.concat(options.filter(function (child) { return isSelected(child) && child.other === true; }));
+			var stored = listOf(item.value).filter(function (value) { return value != null && value !== ""; });
+			// several choices kept as one text ("a, b") are the selected options
+			var plainList = function (value) { return value.split(",").map(function (part) { return part.trim(); }).join(","); };
+			var joined = !isList(item.value) && selected.length > 1 && plainList(legacyText(item.value)) == plainList(selected.map(function (child) { return legacyText(child.value); }).join(","));
+			if (stored.length == 0 || joined || stored.some(function (value) { return typeof value == "object"; })) {
+				return stored.length == 0 || selected.length > 0 ? selected.map(choiceOf)
+					: stored.map(function (value) { return { value: legacyText(value), label: legacyText(value) }; });
+			}
+			var values = stored.map(text);
+			var written = Object.create(null);
+			var choices = [];
+			selected.forEach(function (child) {
+				var choice = choiceOf(child);
+				var key = values.indexOf(choice.value) != -1 ? choice.value : values.indexOf(choice.label) != -1 ? choice.label : null;
+				if ((key != null || child.other === true) && choice.value != "") {
+					choices.push(choice);
+				}
+				if (key != null) {
+					written[key] = true;
+				}
 			});
+			var component = byName[item.name];
+			// the options kept in the form of a list fed by a source are not the ones of the source
+			var local = component != null && component.config.sourceEnabled !== true && component.config.sourceEnabled !== "true";
+			options = options.concat(listOf(local ? component.children : null).filter(isObject));
+			values.forEach(function (value) {
+				// the mark of "Other" is not its text
+				if (written[value] !== true && value != "__c8o__unique_other") {
+					var option = options.filter(function (child) { return child.other !== true && legacyText(child.value) === value; })[0];
+					choices.push({ value: value, label: option != null ? choiceLabel(option) : value });
+					written[value] = true;
+				}
+			});
+			return choices;
 		};
 		var joined = function (choices, useLabel) {
 			return choices.map(function (choice) { return useLabel ? choice.label : choice.value; }).join(", ");
@@ -310,14 +359,11 @@ var c8oFillPdf = (function () {
 						walk(item.children, depth + 1);
 					}
 					else if (type == "checkbox" || type == "radio" || type == "select") {
-						checks(name, item.children);
-						var choices = chosen(item.children);
+						var choices = type == "select" ? listChoices(item) : chosen(item.children);
+						checks(name, item.children, type == "select" ? choices : null);
 						if (type == "radio" && choices.length == 0 && item.value != null && text(item.value) != "") {
 							// a radio of a source keeps its value without a child selected
 							choices = [{ value: legacyText(item.value), label: legacyText(item.value) }];
-						}
-						if (type == "select" && choices.length == 0 && item.value != null && text(item.value) != "") {
-							choices = listOf(item.value).map(function (value) { return { value: legacyText(value), label: legacyText(value) }; });
 						}
 						// 1.0.68 wrote the value of a list as it is, and nothing for the component of a radio or a checkbox
 						var stored = type == "select" ? legacyText(item.value) : joined(choices, false);
