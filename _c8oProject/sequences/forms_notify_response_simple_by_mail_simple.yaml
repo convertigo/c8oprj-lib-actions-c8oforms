@@ -24,55 +24,129 @@ responseTimeout: 600
 ↓Input_variables [steps.InputVariablesStep-1599570999604]: 
 ↓computeEmails [steps.SimpleStep-1599570999655]: 
   expression: |
-    'var jEmailRecipients = "";
+    '// Who receives the e-mail: To, Cc and Bcc hold addresses separated by a comma or a semicolon, each one alone or written
+    // Name <address> ("Last, First" <address> too). Every valid address receives it in the list it was given, whatever its
+    // place; an empty one is skipped, one that is not valid is left out with a warning in the log, neither stops the others.
+    // The text of a setting may hold the value of a field: it is read once, from its start to its end.
+    // jEmailRecipients: [{ type: "TO", "CC" or "BCC", address: InternetAddress }]
+    var jEmailRecipients = [];
+    
+    var splitMailRecipients = function (value) {
+    	var text = "" + value;
+    	var parts = [];
+    	var start = 0;
+    	for (var i = 0; i < text.length; i++) {
+    		var character = text.charAt(i);
+    		if (character == "\"") {
+    			// a name between quotes, before its <address>, may hold a comma
+    			var next = text.indexOf("\"", i + 1) + 1;
+    			while (next > 0 && next < text.length && text.charAt(next) == " ") {
+    				next++;
+    			}
+    			if (next > 0 && text.charAt(next) == "<") {
+    				i = next;
+    			}
+    		}
+    		else if (character == "," || character == ";") {
+    			parts.push(text.substring(start, i));
+    			start = i + 1;
+    		}
+    	}
+    	parts.push(text.substring(start));
+    	return parts;
+    };
+    
+    // the InternetAddress of a recipient, null when it is not valid
+    var mailRecipientAddress = function (part) {
+    	var open = part.lastIndexOf("<");
+    	var close = open == -1 ? part.length : part.indexOf(">", open);
+    	if (close == -1) {
+    		return null;
+    	}
+    	var address = part.substring(open + 1, close).replace(/\s/g, "");
+    	var at = address.indexOf("@");
+    	if (address.length > 320 || !/^[^\u0000-\u0020\u007f-\uffff"(),:;<>@\[\\\]]+$/.test(address.substring(0, at)) ||
+    		!/^(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*|\[[A-Za-z0-9.:]+\])$/.test(address.substring(at + 1))) {
+    		return null;
+    	}
+    	try {
+    		var recipient = new javax.mail.internet.InternetAddress(address);
+    		var personal = open == -1 ? "" : part.substring(0, open).replace(/[\u0000-\u001f\u007f"\\]/g, " ").replace(/\s+/g, " ").trim().substring(0, 128);
+    		if (personal != "") {
+    			recipient.setPersonal(personal, "UTF-8");
+    		}
+    		return recipient;
+    	}
+    	catch (e) {
+    		return null;
+    	}
+    };
+    
+    var addMailRecipients = function (type, value) {
+    	var parts = value == null ? [] : splitMailRecipients(value);
+    	for (var i = 0; i < parts.length; i++) {
+    		if (parts[i].trim() == "") {
+    			continue;
+    		}
+    		var address = mailRecipientAddress(parts[i]);
+    		if (address != null) {
+    			jEmailRecipients.push({ type: type, address: address });
+    		}
+    		else {
+    			log.warn("[forms_notify_response_simple_by_mail_simple] an address of " + type + " is not valid, it is ignored: " + parts[i].substring(0, 100).replace(/[\u0000-\u001f\u007f]/g, " "));
+    		}
+    	}
+    };
     
     // Mail address from AD user on authenticated form response
-    if(typeof(forms_mail_ADsender) != "undefined" && forms_mail_ADsender != ""){
-    	jEmailRecipients += "TO:" + forms_mail_ADsender + ";";
-    }
-    
+    addMailRecipients("TO", typeof forms_mail_ADsender == "undefined" ? null : forms_mail_ADsender);
     // Mail address of the form creator
-    if(typeof(forms_mail_owner) != "undefined" && forms_mail_owner != ""){
-    	jEmailRecipients += "BCC:" + forms_mail_owner + ";";
-    }
+    addMailRecipients("BCC", typeof forms_mail_owner == "undefined" ? null : forms_mail_owner);
+    addMailRecipients("TO", typeof forms_mail_recipients_to == "undefined" ? null : forms_mail_recipients_to);
+    addMailRecipients("CC", typeof forms_mail_recipients_cc == "undefined" ? null : forms_mail_recipients_cc);
+    addMailRecipients("BCC", typeof forms_mail_recipients_bcc == "undefined" ? null : forms_mail_recipients_bcc);
     
+    log.debug("[forms_notify_response_simple_by_mail_simple] recipients: " + jEmailRecipients.map(function (recipient) {
+    	return recipient.type + ":" + recipient.address;
+    }).join("; "));
     
-    // Mail addresses separated by comma or semicolon. Add prefix "TO:"
-    if(forms_mail_recipients_to && forms_mail_recipients_to != ""){
-    	var tos = forms_mail_recipients_to.split(/,|;/);
-    	for(var i=0; i < tos.length; i++){
-    		jEmailRecipients += "TO:" + tos[i].replace(/\s/g, "") + ";";
-    	}
-    }
-    
-    try{
-    	//Mail addresses separated by comma or semicolon. Add prefix "CC:"
-    	if(forms_mail_recipients_cc != undefined && forms_mail_recipients_cc != ""){
-    		var ccs = forms_mail_recipients_cc.split(/,|;/);
-    		for(var i=0; i < ccs.length; i++){
-    			jEmailRecipients += "CC:" + ccs[i].replace(/\s/g, "") + ";";
-    		}
-    	}
-    }
-    catch(e){
-    	
-    }
-    
-    try{
-    	//Mail addresses separated by comma or semicolon. Add prefix "BCC:"
-    	if(forms_mail_recipients_bcc != undefined && forms_mail_recipients_bcc != ""){
-    		var bccs = forms_mail_recipients_bcc.split(/,|;/);
-    		for(var i=0; i < bccs.length; i++){
-    			jEmailRecipients += "BCC:" + bccs[i].replace(/\s/g, "") + ";";
-    		}
-    	}
-    }
-    catch(e){
-    	
-    }
-    
-    
-    log.debug(">>>" + jEmailRecipients);'
+    // Nobody to write to: the sequence answers an error, details no_recipient, in the language of the respondent when the
+    // caller gives it (c8oforms_language), before anything is written or sent. Its code is a number: the engine answers an
+    // empty error for another one.
+    var mailRecipientsMessage = null;
+    if (jEmailRecipients.length == 0) {
+    	var mailRecipientsMessages = {
+    		en: "This e-mail has no valid recipient: it is not sent.",
+    		fr: "Cet e-mail n\u2019a aucun destinataire valide : il n\u2019est pas envoy\u00e9.",
+    		es: "Este correo no tiene ning\u00fan destinatario v\u00e1lido: no se env\u00eda.",
+    		it: "Questa e-mail non ha alcun destinatario valido: non viene inviata.",
+    		zh: "\u6b64\u90ae\u4ef6\u6ca1\u6709\u6709\u6548\u7684\u6536\u4ef6\u4eba\uff0c\u672a\u53d1\u9001\u3002"
+    	};
+    	mailRecipientsMessage = mailRecipientsMessages[("" + (typeof c8oforms_language == "undefined" ? "" : c8oforms_language)).toLowerCase().substring(0, 2)] || mailRecipientsMessages.en;
+    	log.warn("[forms_notify_response_simple_by_mail_simple] no valid recipient, the e-mail is not sent");
+    }'
+↓IfNoMailRecipient [steps.IfStep-1910710000023]: 
+  condition: mailRecipientsMessage != null
+  ↓MailRecipientsError [steps.XMLErrorStep-1910710000024]: 
+    code: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: PLAIN
+          - →→: 1
+    details: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: PLAIN
+          - →→: no_recipient
+    message: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+        - SmartType: 
+          - ↑mode: JS
+          - →→: mailRecipientsMessage
+  ↓Return [steps.ReturnStep-1910710000025]: 
 ↓Element [steps.XMLElementStep-1599570999664]: 
   nodeName: emailBodyPrefix
   sourceDefinition: 
@@ -1031,42 +1105,14 @@ responseTimeout: 600
     	try {
     		var replies = [];
     		replies[0] = senderAddressObject;
-    		var recipients = sRecipients.split(/,|;/)
     		// Adding sender
     		ret.setFrom(senderAddressObject);
     		ret.setSender(senderAddressObject);
     		ret.setReplyTo(replies);
-    		log.debug("(Sequence SmtpStep) list of recipients: "+ JSON.stringify(recipients));
-    		//Adding recipients
-    		// when there is just 1 reciepent
-    		if (recipients[0].indexOf(":") != -1) {
-    			ret.addRecipient(javax.mail.Message.RecipientType.TO, new javax.mail.internet.InternetAddress(recipients[0].split(":")[1]));
-    		} else {
-    			ret.addRecipient(javax.mail.Message.RecipientType.TO, new javax.mail.internet.InternetAddress(recipients[0]));
+    		//Adding recipients (computeEmails), each one in the list it was given
+    		for (var i = 0; i < sRecipients.length; i++) {
+    			ret.addRecipient(javax.mail.Message.RecipientType[sRecipients[i].type], sRecipients[i].address);
     		}
-    		for (var i = 1; i < recipients.length; i++) {
-    			if (recipients[i].indexOf(":") != -1) {
-    				var sRecipientType  = recipients[i].split(":")[0];
-    				var sRecipientAddress  = recipients[i].split(":")[1];
-    				if(sRecipientAddress != "" && /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(sRecipientAddress)){
-    					log.debug("(Sequence SmtpStep) valid email adress : "+ sRecipientAddress+ " we will add it to recipients");
-    					if ("TO".toUpperCase() === sRecipientType.toUpperCase()) {
-    						ret.addRecipient(javax.mail.Message.RecipientType.TO, new javax.mail.internet.InternetAddress(sRecipientAddress));
-    					} else if ("BCC".toUpperCase() === sRecipientType.toUpperCase()) {
-    						ret.addRecipient(javax.mail.Message.RecipientType.BCC, new javax.mail.internet.InternetAddress(sRecipientAddress));
-    					} else {
-    						ret.addRecipient(javax.mail.Message.RecipientType.CC, new javax.mail.internet.InternetAddress(sRecipientAddress));
-    					}
-    				}
-    				else{
-    					log.warn("(Sequence SmtpStep) invalid email adress : "+ sRecipientAddress+ " we will ignore it");
-    				}
-    			} else {
-    				if(recipients[i] != ""){
-    					ret.addRecipient(javax.mail.Message.RecipientType.CC, new javax.mail.internet.InternetAddress(recipients[i]));
-    				}
-    			}
-    		}		
     		//Adding mail subject
     		ret.setSubject(sSubject);
     
@@ -1278,6 +1324,8 @@ responseTimeout: 600
     			props.put("mail."+smtpKind+".port", ""+smtpPortRunnable);
     			props.put("mail.transport.protocol", smtpKind);
     			props.put("mail."+smtpKind+".auth", ""+(smtpAuthTypeRunnable != SmtpAuthTypeRunnable.none));
+    			// an address the mail server refuses does not keep the others from receiving the e-mail
+    			props.put("mail."+smtpKind+".sendpartial", "true");
     			if(smtpAuthTypeRunnable == SmtpAuthTypeRunnable.sslTls){
     				props.put("mail."+smtpKind+".ssl.protocols", ""+smtpSslProtocolsRunnable);
     			}
@@ -1880,6 +1928,8 @@ responseTimeout: 600
 ↓mail_files_max_bytes [variables.RequestableVariable-1910710000007]: 
   comment: Most bytes the files of mail_files may weigh in all.
   value: ${lib.actions.c8oforms.mail.files.max_bytes=20971520}
+↓c8oforms_language [variables.RequestableVariable-1910710000026]: 
+  comment: The language of the respondent, given by C8Oforms, for the message of an e-mail without recipient.
 ↓doc [variables.RequestableVariable-1599570999736]: 
 ↓originalDoc [variables.RequestableVariable-1599570999739]: 
 ↓smtpServer [variables.RequestableVariable-1617699648242]: 
