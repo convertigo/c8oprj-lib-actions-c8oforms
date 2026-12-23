@@ -1,7 +1,7 @@
 // Runs who receives the e-mail of forms_notify_response_simple_by_mail_simple in Rhino with the JavaMail of a Convertigo
 // engine (see tests/unit/mail-recipients.test.cjs): the step computeEmails and the function buildMail of SmtpStepSequence,
-// read from the sequence as they are. For each job { to, cc, bcc, sender, owner, language } (a setting left out is not
-// declared), one JSON line: the recipients by type, the headers written, the error answered, the log, the processor time.
+// read from the sequence as they are. For each job { to, cc, bcc, sender, owner, step } (a setting left out is not declared),
+// one JSON line: the recipients by type, the headers written, the log, the processor time.
 // java -cp <dependencies jar> org.mozilla.javascript.tools.shell.Main tests/rhino/mail-recipients-run.js <lib dir> <jobs.json>
 var libDir = arguments[0];
 var readText = function (path) {
@@ -21,9 +21,8 @@ var between = function (start, end, what) {
 };
 var computeEmails = between("↓computeEmails [steps.SimpleStep-1599570999655]: \n  expression: |\n    '", "'\n↓", "computeEmails");
 var buildMailCode = between("    var buildMail = (message, log)=>{", "\n    }\n", "buildMail") + "\n}";
-var condition = /↓IfNoMailRecipient [^\n]*\n  condition: ([^\n]+)\n/.exec(yaml)[1];
 
-var SETTINGS = { to: "forms_mail_recipients_to", cc: "forms_mail_recipients_cc", bcc: "forms_mail_recipients_bcc", sender: "forms_mail_ADsender", owner: "forms_mail_owner", language: "c8oforms_language" };
+var SETTINGS = { to: "forms_mail_recipients_to", cc: "forms_mail_recipients_cc", bcc: "forms_mail_recipients_bcc", sender: "forms_mail_ADsender", owner: "forms_mail_owner", step: "currentAction" };
 var threads = java.lang.management.ManagementFactory.getThreadMXBean();
 var run = function (job) {
 	var logs = [];
@@ -38,11 +37,11 @@ var run = function (job) {
 		}
 	}
 	var before = threads.getCurrentThreadCpuTime();
-	var computed = new Function(names, computeEmails + "\nreturn { recipients: jEmailRecipients, message: mailRecipientsMessage, stops: " + condition + " };").apply(null, values);
-	var result = { stops: computed.stops, message: computed.message, logs: logs };
-	if (!computed.stops) {
+	var computed = new Function(names, computeEmails + "\nreturn jEmailRecipients;").apply(null, values);
+	var result = { count: computed.length, logs: logs };
+	if (computed.length > 0) {
 		var buildMail = new Function("sRecipients", "senderAddressObject", "sSubject", "sMessageText", "sContentType", "mailLogoContent", "bodyParts", buildMailCode + "\nreturn buildMail;")(
-			computed.recipients, new javax.mail.internet.InternetAddress("studio@example.com"), "Visits", "<p>Hello</p>", "text/html; charset=UTF-8", null, new java.util.LinkedList());
+			computed, new javax.mail.internet.InternetAddress("studio@example.com"), "Visits", "<p>Hello</p>", "text/html; charset=UTF-8", null, new java.util.LinkedList());
 		var message = buildMail(new javax.mail.internet.MimeMessage(javax.mail.Session.getInstance(new java.util.Properties())), log);
 		["TO", "CC", "BCC"].forEach(function (type) {
 			var list = message.getRecipients(javax.mail.Message.RecipientType[type]);

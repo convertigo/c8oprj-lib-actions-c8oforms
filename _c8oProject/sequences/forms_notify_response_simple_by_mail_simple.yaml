@@ -31,6 +31,18 @@ responseTimeout: 600
     // jEmailRecipients: [{ type: "TO", "CC" or "BCC", address: InternetAddress }]
     var jEmailRecipients = [];
     
+    // the action in the log, by the name of its step; an address is never written there
+    var mailAction = "the action";
+    try {
+    	var mailStepName = JSON.parse("" + currentAction).name;
+    	if (mailStepName != null && mailStepName !== "") {
+    		mailAction = "the action \"" + ("" + mailStepName).replace(/[\u0000-\u001f\u007f]/g, " ").substring(0, 100) + "\"";
+    	}
+    }
+    catch (e) {
+    	// called without its step
+    }
+    
     var splitMailRecipients = function (value) {
     	var text = "" + value;
     	var parts = [];
@@ -93,7 +105,7 @@ responseTimeout: 600
     			jEmailRecipients.push({ type: type, address: address });
     		}
     		else {
-    			log.warn("[forms_notify_response_simple_by_mail_simple] an address of " + type + " is not valid, it is ignored: " + parts[i].substring(0, 100).replace(/[\u0000-\u001f\u007f]/g, " "));
+    			log.warn("[forms_notify_response_simple_by_mail_simple] " + mailAction + ": the address " + (i + 1) + " of " + type + " is not valid, it is ignored");
     		}
     	}
     };
@@ -110,43 +122,11 @@ responseTimeout: 600
     	return recipient.type + ":" + recipient.address;
     }).join("; "));
     
-    // Nobody to write to: the sequence answers an error, details no_recipient, in the language of the respondent when the
-    // caller gives it (c8oforms_language), before anything is written or sent. Its code is a number: the engine answers an
-    // empty error for another one.
-    var mailRecipientsMessage = null;
+    // Nobody to write to: nothing is sent (SmtpStepSequence) and the sequence answers as for any e-mail, so the next steps of
+    // the flow run: a recipient is often an optional field, or a column that is empty for some rows of a loop.
     if (jEmailRecipients.length == 0) {
-    	var mailRecipientsMessages = {
-    		en: "This e-mail has no valid recipient: it is not sent.",
-    		fr: "Cet e-mail n\u2019a aucun destinataire valide : il n\u2019est pas envoy\u00e9.",
-    		es: "Este correo no tiene ning\u00fan destinatario v\u00e1lido: no se env\u00eda.",
-    		it: "Questa e-mail non ha alcun destinatario valido: non viene inviata.",
-    		zh: "\u6b64\u90ae\u4ef6\u6ca1\u6709\u6709\u6548\u7684\u6536\u4ef6\u4eba\uff0c\u672a\u53d1\u9001\u3002"
-    	};
-    	mailRecipientsMessage = mailRecipientsMessages[("" + (typeof c8oforms_language == "undefined" ? "" : c8oforms_language)).toLowerCase().substring(0, 2)] || mailRecipientsMessages.en;
-    	log.warn("[forms_notify_response_simple_by_mail_simple] no valid recipient, the e-mail is not sent");
+    	log.warn("[forms_notify_response_simple_by_mail_simple] " + mailAction + " has no valid recipient: no e-mail is sent");
     }'
-↓IfNoMailRecipient [steps.IfStep-1910710000023]: 
-  condition: mailRecipientsMessage != null
-  ↓MailRecipientsError [steps.XMLErrorStep-1910710000024]: 
-    code: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: PLAIN
-          - →→: 1
-    details: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: PLAIN
-          - →→: no_recipient
-    message: 
-      - xmlizable: 
-        - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
-        - SmartType: 
-          - ↑mode: JS
-          - →→: mailRecipientsMessage
-  ↓Return [steps.ReturnStep-1910710000025]: 
 ↓Element [steps.XMLElementStep-1599570999664]: 
   nodeName: emailBodyPrefix
   sourceDefinition: 
@@ -1301,6 +1281,12 @@ responseTimeout: 600
     			}
     		}
     		
+    		// nobody to write to (computeEmails): no e-mail, the files made for it are deleted
+    		if (sRecipients.length == 0) {
+    			deleteAttachmentsAfterEmail();
+    			running = true;
+    			return;
+    		}
     		logRunnable.info("(Sequence SmtpStep): starting async Thread");
     		// equivalent to sendMess
     		var mailcapCommandMap = null;
@@ -1928,8 +1914,8 @@ responseTimeout: 600
 ↓mail_files_max_bytes [variables.RequestableVariable-1910710000007]: 
   comment: Most bytes the files of mail_files may weigh in all.
   value: ${lib.actions.c8oforms.mail.files.max_bytes=20971520}
-↓c8oforms_language [variables.RequestableVariable-1910710000026]: 
-  comment: The language of the respondent, given by C8Oforms, for the message of an e-mail without recipient.
+↓currentAction [variables.RequestableVariable-1910710000026]: 
+  comment: The step of the flow, as C8Oforms gives it (its name in the log).
 ↓doc [variables.RequestableVariable-1599570999736]: 
 ↓originalDoc [variables.RequestableVariable-1599570999739]: 
 ↓smtpServer [variables.RequestableVariable-1617699648242]: 

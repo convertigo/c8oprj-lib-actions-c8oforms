@@ -5,7 +5,8 @@
 // - an empty address or one that is not valid is left out, the others receive the e-mail;
 // - To, Cc and Bcc keep their own addresses, with or without To;
 // - a long text in a setting is read as any other;
-// - without anybody to write to, the step answers an error (details no_recipient) in the language of the respondent.
+// - an address that is not valid is named in the log by its place and its action, never written there.
+// Without anybody to write to, see tests/unit/mail-flow.test.cjs.
 // The code of the sequence runs in Rhino with the JavaMail of a Convertigo engine (tests/rhino/mail-recipients-run.js):
 // C8O_DEPENDENCIES_JAR (found in ~/convertigo-headless otherwise) and a java (C8O_JAVA, else java). Skipped without them.
 const test = require('node:test');
@@ -82,7 +83,7 @@ test('an empty address or one that is not valid is left out, the others receive 
   assert.deepEqual([...empty.logs, ...spaces.logs], [], 'an empty address is no mistake');
   assert.deepEqual(people(first), { to: ['boss@example.com'], cc: ['carol@example.com'], bcc: ['dan@example.com'] });
   assert.equal(first.logs.length, 1);
-  assert.match(first.logs[0], /TO is not valid, it is ignored: not an address$/);
+  assert.match(first.logs[0], /the address 1 of TO is not valid, it is ignored$/);
   assert.deepEqual(people(middle), { to: ['boss@example.com', 'zoe@example.com'], cc: ['carol@example.com'], bcc: [] });
   assert.equal(middle.logs.length, 9);
   assert.deepEqual(people(broken), { to: ['boss@example.com'], cc: [], bcc: [] });
@@ -120,22 +121,18 @@ test('a long text in a setting is read as any other', { skip }, () => {
   assert.deepEqual(results[1].cc, ['christophe.martin@laboutique.example']);
 });
 
-test('without anybody to write to, the step answers an error in the language of the respondent and stops there', { skip }, () => {
-  const [empty, wrong, undeclared, ...others] = run(
-    { to: '', cc: '', bcc: '', language: 'fr' }, { to: 'not an address', cc: ';', bcc: '' }, {},
-    ...['es-ES', 'it', 'zh-CN', 'de'].map((language) => ({ to: '', cc: '', bcc: '', language })));
-  assert.equal(empty.stops, true);
-  assert.equal(empty.message, 'Cet e-mail n’a aucun destinataire valide : il n’est pas envoyé.');
-  assert.equal(wrong.message, 'This e-mail has no valid recipient: it is not sent.');
-  assert.equal(undeclared.stops, true);
-  assert.deepEqual(others.map(({ message }) => message.slice(0, 11)), ['Este correo', 'Questa e-ma', '此邮件没有有效的收件人', 'This e-mail']);
-  const [served] = run({ to: '', cc: '', bcc: 'dan@example.com' });
-  assert.equal(served.stops, false);
-  // the error answered, right after the recipients are read: nothing is written nor sent; the engine reads its code as an
-  // integer (XMLErrorStep) and answers an empty error for a text
-  const step = /↓computeEmails [\s\S]*?\n↓IfNoMailRecipient [^\n]*\n([\s\S]*?)\n↓/.exec(yaml)[1];
-  assert.match(step, /↓MailRecipientsError \[steps\.XMLErrorStep-[\s\S]*code: \n[\s\S]*?→→: \d+\n[\s\S]*→→: no_recipient\n[\s\S]*→→: mailRecipientsMessage\n {2}↓Return \[steps\.ReturnStep-\d+\]: $/);
-  assert.doesNotMatch(/↓computeEmails [\s\S]*?\n(?=↓IfNoMailRecipient)/.exec(yaml)[0].slice(2), /\n↓/, 'no step between the two');
+test('the log names the action and the place of an address that is not valid, never the address', { skip }, () => {
+  const step = JSON.stringify({ name: 'Notify\nthe team', type: 'submit' });
+  const [wrong, nobody, unnamed, undeclared] = run(
+    { to: 'alice@example.com; jean.dupont@exemple', cc: 'jean dupont, bob@example.com', bcc: '', step }, { to: 'jean.dupont@', cc: ';', bcc: '', step }, { to: '', cc: '', bcc: '', step: '{}' }, {});
+  assert.deepEqual([wrong.to, wrong.cc], [['alice@example.com', 'jean.dupont@exemple'], ['bob@example.com']]);
+  const at = '[forms_notify_response_simple_by_mail_simple] ';
+  assert.deepEqual(wrong.logs, [`${at}the action "Notify the team": the address 1 of CC is not valid, it is ignored`]);
+  assert.deepEqual(nobody.logs, [`${at}the action "Notify the team": the address 1 of TO is not valid, it is ignored`, `${at}the action "Notify the team" has no valid recipient: no e-mail is sent`]);
+  assert.equal(nobody.count, 0);
+  for (const { count, logs } of [unnamed, undeclared]) {
+    assert.deepEqual([count, logs], [0, [`${at}the action has no valid recipient: no e-mail is sent`]]);
+  }
 });
 
 test('an address the mail server refuses does not keep the others from receiving the e-mail', () => {
